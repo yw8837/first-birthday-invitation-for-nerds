@@ -32,8 +32,10 @@ if (-not $Out)  { $Out  = [IO.Path]::Combine($here, 'dist') }
 $src = [IO.Path]::Combine($here, 'src')
 
 # .NET API 는 PowerShell 의 현재 위치를 따르지 않습니다. 상대 경로를 절대 경로로 바꿉니다.
-$Conf = [IO.Path]::GetFullPath((Join-Path (Get-Location).Path $Conf))
-$Out  = [IO.Path]::GetFullPath((Join-Path (Get-Location).Path $Out))
+if (-not [IO.Path]::IsPathRooted($Conf)) { $Conf = Join-Path (Get-Location).Path $Conf }
+$Conf = [IO.Path]::GetFullPath($Conf)
+if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }
+$Out  = [IO.Path]::GetFullPath($Out)
 
 # 출력 directory가 이 script의 산출물임을 표시하는 파일입니다.
 # 지우기 전에 이 표식을 확인하므로 -Out 으로 다른 directory를 가리켜도 지우지 않습니다.
@@ -79,7 +81,7 @@ function Cf([string]$k, [string]$d = '') {
   return $d
 }
 
-foreach ($v in @('GROOM_NAME', 'BRIDE_NAME', 'WEDDING_AT')) {
+foreach ($v in @('BABY_NAME', 'GROOM_NAME', 'BRIDE_NAME', 'WEDDING_AT')) {
   if ((Cf $v) -eq '') { Write-Host "  경고: $v 이 비어 있습니다. 화면의 해당 자리가 빈 채로 나옵니다." }
 }
 
@@ -102,7 +104,8 @@ $w = Kst (Cf 'WEDDING_AT')
 if ($null -eq $w) {
   Fail "WEDDING_AT 을 해석할 수 없습니다: '$(Cf 'WEDDING_AT')'`n  offset을 포함한 ISO 8601로 적어 주시기 바랍니다. 예: 2026-11-14T11:00:00+09:00"
 }
-$f = Kst (Cf 'FIRST_MET_AT' (Cf 'WEDDING_AT'))
+$birthRaw = Cf 'BABY_BIRTH_AT' (Cf 'FIRST_MET_AT' (Cf 'WEDDING_AT'))
+$f = Kst $birthRaw
 if ($null -eq $f) {
   Write-Host "  경고: FIRST_MET_AT 을 해석할 수 없어 예식 일시로 대신합니다."
   $f = $w
@@ -113,9 +116,11 @@ $h24    = $w.Hour
 $h12    = $h24 % 12
 if ($h12 -eq 0) { $h12 = 12 }
 if ($h24 -lt 12) { $ampm = 'AM'; $ampmKo = '오전' } else { $ampm = 'PM'; $ampmKo = '오후' }
+# 저녁 행사는 '오후 7시'보다 '저녁 7시'가 어른들께 덜 헷갈립니다.
+if ($h24 -ge 18) { $ampmKo = '저녁' }
 
 $dateKo = "$($w.Year)년 $($w.Month)월 $($w.Day)일 $($DAY_KO[$dow])요일"
-$timeKo = "$ampmKo $h12시"
+$timeKo = "$ampmKo ${h12}시"
 if ($w.Minute -ne 0) { $timeKo = "$timeKo $($w.Minute)분" }
 
 function P2([int]$n) { $n.ToString('00') }
@@ -258,6 +263,22 @@ $T['BRIDE_EN_LAST']    = LastName (Cf 'BRIDE_NAME_EN')
 $T['BRIDE_HANDLE']     = Handle (Cf 'BRIDE_NAME_EN')
 $T['BRIDE_BRANCH']     = BranchName (Cf 'BRIDE_NAME_EN')
 
+# 돌잔치 주인공(아기). GROOM 은 아빠, BRIDE 는 엄마 자리로 씁니다.
+$T['BABY_NAME']        = Cf 'BABY_NAME'
+$T['BABY_NAME_SHORT']  = Cf 'BABY_NAME_SHORT' (Cf 'BABY_NAME')
+$T['BABY_NAME_EN']     = Cf 'BABY_NAME_EN'
+$T['BABY_EN_FIRST']    = FirstName (Cf 'BABY_NAME_EN')
+$T['BABY_HANDLE']      = Handle (Cf 'BABY_NAME_EN')
+$T['BABY_RANK_KO']     = Cf 'BABY_RANK_KO'
+$T['BABY_BIRTH_KO']    = "$($f.Year)년 $($f.Month)월 $($f.Day)일"
+$T['BABY_BIRTH_ISO']   = "$($f.Year)-$(P2 $f.Month)-$(P2 $f.Day)"
+$T['BABY_LIKES']       = Cf 'BABY_LIKES'
+$T['BABY_BIRTH_NOTE']  = Cf 'BABY_BIRTH_NOTE'
+# 첫 번째 생일(태어난 날 + 1년). 돌잔치 날짜와 다를 수 있어 따로 둡니다.
+$fb = $f.AddYears(1)
+$T['BABY_FIRST_BDAY_ISO'] = "$($fb.Year)-$(P2 $fb.Month)-$(P2 $fb.Day)"
+$T['BABY_FIRST_BDAY_KO']  = "$($fb.Year)년 $($fb.Month)월 $($fb.Day)일"
+
 $T['VENUE_NAME']         = Cf 'VENUE_NAME'
 $T['VENUE_HALL']         = Cf 'VENUE_HALL'
 $T['VENUE_ADDRESS']      = Cf 'VENUE_ADDRESS'
@@ -348,7 +369,10 @@ function PersonJson([string]$px) {
 }
 
 $weddingJson = '{"at":' + (JStr (Cf 'WEDDING_AT')) +
-  ',"firstMetAt":' + (JStr (Cf 'FIRST_MET_AT' (Cf 'WEDDING_AT'))) +
+  ',"firstMetAt":' + (JStr $birthRaw) +
+  ',"baby":{"name":' + (JStr (Cf 'BABY_NAME')) + ',"short":' + (JStr (Cf 'BABY_NAME_SHORT' (Cf 'BABY_NAME'))) +
+    ',"en":' + (JStr (Cf 'BABY_NAME_EN')) + ',"rankKo":' + (JStr (Cf 'BABY_RANK_KO')) +
+    ',"likes":' + (JStr (Cf 'BABY_LIKES')) + ',"note":' + (JStr (Cf 'BABY_BIRTH_NOTE')) + '}' +
   ',"groom":' + (PersonJson 'GROOM') +
   ',"bride":' + (PersonJson 'BRIDE') +
   ',"venue":{"name":' + (JStr (Cf 'VENUE_NAME')) +
@@ -475,7 +499,7 @@ if ($leak) { Fail '난독화가 동작하지 않았습니다. 결과물을 배�
 
 Write-Host ''
 Write-Host "완성했습니다.  pages=$pages+index  asset_ver=$assetVer"
-Write-Host "  $(Cf 'GROOM_NAME' '?') <3 $(Cf 'BRIDE_NAME' '?')   $dateKo $timeKo"
+Write-Host "  $(Cf 'BABY_NAME' '?') 첫돌   $dateKo $timeKo"
 Write-Host "  $(Cf 'VENUE_NAME' '?') $(Cf 'VENUE_HALL')"
 Write-Host ''
 Write-Host '미리 보기:  .\startup.ps1       그다음 http://localhost:8080'

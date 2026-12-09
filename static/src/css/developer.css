@@ -1852,3 +1852,63 @@ footer .share-btn:active { transform: scale(0.98); }
     transform: none;
   }
 }
+
+/* AI agent가 두 줄(7개씩)로 서도록 grid로 바꾼다. 좁은 화면에서도 7칸이 panel 안에 들어가게 칸을 균등 분할한다. */
+.ai-cast {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  row-gap: 16px;
+  column-gap: 0;
+  padding: 0 10px;
+}
+.ai-cast .ai-char { width: auto; max-width: 100%; }
+.ai-char .ai-nm { white-space: nowrap; }
+@media (max-width: 420px) {
+  .ai-char .ai-nm { font-size: 8px; letter-spacing: -0.02em; }
+}
+
+/* 안내 상자의 긴 줄(주소·버스 안내)은 가로로 잘리지 않게 다음 줄로 넘긴다. */
+.envblock > div { white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+
+/* 한글이 낱말 중간에서 끊기지 않게 띄어쓰기 단위로 줄을 바꾼다. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+@media (max-width: 340px) {
+  .gitlog { font-size: 9.5px; padding-left: 12px; padding-right: 12px; }
+}
+
+/* 길어서 다음 줄로 넘어간 부분은 한 단계 더 들여 써서 code 줄 모양을 지킨다. */
+.yaml-card > div, .envblock > div { padding-left: 2.4em; text-indent: -2.4em; }
+.yaml-card > div > *, .envblock > div > * { text-indent: 0; }
+
+/* 성장 기록 줄이 길어져서 폰 너비에서는 좌우 여백을 조금 줄인다. */
+@media (max-width: 400px) {
+  .gitlog { padding-left: 10px; padding-right: 10px; }
+}
+
+/* 에이전트 캐릭터는 눌러서 대사를 고를 수 있다. */
+.ai-char { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ai-char:focus-visible { outline: 1px solid var(--c); outline-offset: 3px; border-radius: 6px; }
+
+/* 방명록 이름 */
+.al-line .who { color: var(--c-yellow, #e5c07b); }
+
+/* 방명록 바로가기(떠 있는 버튼). 방명록 구역이 화면에 보이면 .off가 붙어 숨는다. */
+.gb-fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 60;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.25s, transform 0.25s;
+  font-family: var(--mono);
+  color: var(--on-rose);
+  background: var(--rose);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.6);
+}
+.gb-fab.off { opacity: 0; pointer-events: none; transform: translateY(10px); }

@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
-  <title>RELEASE v1.0.0 — {{GROOM_NAME}} ❤️ {{BRIDE_NAME}}</title>
-  <meta name="description" content="marriage v1.0.0 — production 배포 완료" />
+  <title>RELEASE v1.0.0 — {{BABY_NAME}} 첫돌</title>
+  <meta name="description" content="baby v1.0.0 — production 배포 완료" />
   <meta name="robots" content="noindex" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -150,8 +150,8 @@
   <!-- editor 상단바 -->
   <header class="editor-bar">
     <div class="dots"><i></i><i></i><i></i></div>
-    <div class="tab"><b>{{GROOM_HANDLE}}</b> ♥ <em>{{BRIDE_HANDLE}}</em><span class="fname"> — RELEASE.md</span></div>
-    <a class="theme-toggle" href="main.html" title="청첩장으로 돌아가기" style="text-decoration: none;">←</a>
+    <div class="tab"><b>{{BABY_HANDLE}}</b> ♥ <em>v1.0.0</em><span class="fname"> — RELEASE.md</span></div>
+    <a class="theme-toggle" href="main.html" title="초대장으로 돌아가기" style="text-decoration: none;">←</a>
   </header>
 
 
@@ -161,7 +161,7 @@
     <div class="reason">Forbidden — release not yet published</div>
     <div class="detail">
       이 페이지는 {{WEDDING_DATETIME_KO}},<br />
-      두 사람의 배포가 완료되는 순간 열립니다.
+      {{BABY_NAME_SHORT}}의 첫 배포가 완료되는 순간 열립니다.
     </div>
     <div class="countdown" id="lockCountdown">T-000:00:00:00</div>
     <a class="back" href="main.html">$ cd ../invitation</a>
@@ -173,15 +173,15 @@
 
     <div class="release-head">
       <span class="tag-badge">🎉 tag: v1.0.0 — production</span>
-      <h1>저희, 부부가 되었습니다</h1>
-      <div class="sub">{{GROOM_NAME_EN}} &amp;&amp; {{BRIDE_NAME_EN}} — now on main</div>
+      <h1>{{BABY_NAME_SHORT}}의 돌잔치,<br />잘 마쳤습니다</h1>
+      <div class="sub">{{BABY_NAME_EN}} v1.0.0 — now on main</div>
     </div>
 
     <!-- 서비스 상태. 결혼 이후 경과 시간이 실시간으로 흐른다. -->
     <section>
-      <div class="sec-label">status: systemctl status marriage</div>
+      <div class="sec-label">status: systemctl status baby</div>
       <div class="envblock unit-status">
-        <div><span class="dot">●</span> marriage.service — {{GROOM_EN_LAST}} &amp; {{BRIDE_EN_LAST}}</div>
+        <div><span class="dot">●</span> baby.service — {{BABY_NAME_EN}}</div>
         <div>&nbsp;&nbsp;&nbsp;Loaded: <span class="v">loaded (enabled; preset: forever)</span></div>
         <div>&nbsp;&nbsp;&nbsp;Active: <span class="p">active (running)</span></div>
         <div>&nbsp;&nbsp;&nbsp;&nbsp;since: <span class="v">{{WEDDING_CLOCK_KST}}</span></div>
@@ -194,13 +194,14 @@
       <div class="envblock changelog">
         <div class="ver-line">## [1.0.0] — {{WEDDING_DATE_ISO}}</div>
         <div>&nbsp;</div>
-        <div><span class="add">+ Added</span>: 평생의 동반자</div>
-        <div><span class="add">+ Added</span>: 두 가족의 새로운 연결</div>
-        <div><span class="add">+ Merged</span>: {{GROOM_BRANCH}} ← {{BRIDE_BRANCH}}</div>
-        <div><span class="dep">- Deprecated: 각자의 솔로 생활</span></div>
+        <div><span class="add">+ Added</span>: 첫 번째 생일 ({{BABY_FIRST_BDAY_ISO}})</div>
+        <div><span class="add">+ Added</span>: 돌잔치 ({{WEDDING_DATE_ISO}})</div>
+        <div><span class="add">+ Added</span>: 걸음마 (beta)</div>
+        <div><span class="add">+ Improved</span>: "엄마", "아빠" 호출 정확도</div>
+        <div><span class="dep">- Deprecated: 엄마 아빠의 통잠</span></div>
         <div>&nbsp;</div>
-        <div><span class="brk">BREAKING CHANGE</span>: 이제 모든 결정은</div>
-        <div>&nbsp;&nbsp;둘이 함께 내립니다.</div>
+        <div><span class="brk">BREAKING CHANGE</span>: 이제 손이 닿는 곳에</div>
+        <div>&nbsp;&nbsp;아무것도 둘 수 없습니다.</div>
       </div>
     </section>
 
@@ -208,17 +209,17 @@
       <div class="sec-label">message: 감사 인사</div>
       <p class="thanks">
         축하해 주신 모든 분들 덕분에<br />
-        저희의 첫 배포가 무사히 끝났습니다.<br /><br />
+        {{BABY_NAME_SHORT}}의 돌잔치가 무사히 끝났습니다.<br /><br />
         보내주신 따뜻한 마음을 기억하며<br />
-        오래도록 안정적으로,<br />
-        서로에게 다정한 부부로 살겠습니다.
+        건강하고 밝은 아이로<br />
+        사랑으로 키우겠습니다.
         <span class="names">— {{GROOM_NAME}}, {{BRIDE_NAME}} 올림</span>
       </p>
     </section>
 
     <section style="text-align: center;">
       <div class="btn-row">
-        <a class="btn" href="main.html">← 청첩장으로</a>
+        <a class="btn" href="main.html">← 초대장으로</a>
         <a class="btn rose" href="developer.html">개발자 버전으로</a>
       </div>
     </section>

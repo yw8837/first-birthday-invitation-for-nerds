@@ -25,7 +25,7 @@
 /* 01. 유틸 & 날짜 */
 
 const W = CONFIG.date;
-const FIRST_COMMIT = CONFIG.firstMet;   // 두 사람이 처음 만난 날. invitation.conf 의 FIRST_MET_AT.
+const FIRST_COMMIT = CONFIG.firstMet;   // 아기가 태어난 날. invitation.conf 의 BABY_BIRTH_AT.
 const pad = (n) => String(n).padStart(2, '0');
 
 const DAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
@@ -78,12 +78,12 @@ const KERNEL = `${String(W.getFullYear()).slice(2)}.${pad(W.getMonth() + 1)}.${p
 
 const BOOT_LINES = [
   { t: 'cmd', s: 'ssh guest@' + siteHost() },
-  { t: 'out', s: `Welcome to wedding-os ${KERNEL} (GNU/Love)` },
+  { t: 'out', s: `Welcome to baby-os ${KERNEL} (GNU/Love)` },
   { t: 'out', s: `GNU bash, version ${KERNEL}(1)-release` },
   { t: 'cmd', s: 'bash invite.sh --render' },
   { t: 'ok', s: 'mounting   /heart ............ done' },
-  { t: 'ok', s: 'loading    couple.yaml ....... done' },
-  { t: 'ok', s: 'verifying  vows.sig .......... done' },
+  { t: 'ok', s: 'loading    family.yaml ....... done' },
+  { t: 'ok', s: 'verifying  cake.sig .......... done' },
   { t: 'out', s: 'rendering invitation [████████████] 100%' },
 ];
 
@@ -136,15 +136,17 @@ setTimeout(bootNext, 500);
 
 /* 05. ASCII heart banner */
 
+// 첫돌이라 heart 대신 초 하나 꽂은 케이크. 변수명·class는 그대로 둔다(CSS가 .heart 색을 쓴다).
 const HEART = [
-  '  ███    ███  ',
-  ' ████████████ ',
-  ' ████████████ ',
-  '  ██████████  ',
-  '   ████████   ',
-  '    ██████    ',
-  '     ████     ',
-  '      ██      ',
+  '        ░░        ',
+  '        ██        ',
+  '        ██        ',
+  '  ░░░░░░░░░░░░░░  ',
+  '  ██░░██░░██░░██  ',
+  '  ██████████████  ',
+  '  ░░░░░░░░░░░░░░  ',
+  '  ██████████████  ',
+  '██████████████████',
 ];
 
 document.getElementById('banner').innerHTML =
@@ -172,15 +174,15 @@ document.getElementById('whenLine').textContent =
     '',
     '           ( <3 )',
     '       ___',
-    '      [___]      .ooo.',
-    '      (^_^)      (^_^)',
-    '      /|=|\\______/|V|\\',
-    '       | |       /:::\\',
-    '      _/ \\_     /:::::\\',
+    '      [___]       .ooo.',
+    '      (^_^)  ,_,  (^_^)',
+    '      /|=|\\_(o.o)_/|V|\\',
+    '       | |   (")   /:::\\',
+    '      _/ \\_  d b  /:::::\\',
     '',
   ];
 
-  const header = ' our_wedding.jpg'.padEnd(INNER - 6) + '[_][o]'; // 정확히 28칸
+  const header = ' first_birthday.jpg'.padEnd(INNER - 6) + '[_][o]'; // 정확히 28칸
 
   // 테두리/header는 기본색(dim), 본문 줄은 bright(.ppl)로 감싼다.
   const lines = [
@@ -195,7 +197,7 @@ document.getElementById('whenLine').textContent =
   const html = lines.join('\n')
     .replace(/&lt;3/g, '<span class="hk">&lt;3</span>')
     .replace(/_{6}/g, '<span class="thread">______</span>')
-    .replace(/our_wedding\.jpg/g, '<span class="cap-in">our_wedding.jpg</span>');
+    .replace(/first_birthday\.jpg/g, '<span class="cap-in">first_birthday.jpg</span>');
 
   document.getElementById('photo').innerHTML = html;
 })();
@@ -226,7 +228,7 @@ function sideBySide(logo, info, logoWidth = 13) {
   const logo = [
     '   __  __   ',
     '  /  \\/  \\  ',
-    ' | M ♥ S  | ',
+    ' | 1 ♥ st | ',
     '  \\      /  ',
     '   \\    /   ',
     '    \\  /    ',
@@ -234,7 +236,7 @@ function sideBySide(logo, info, logoWidth = 13) {
   ];
 
   const info = [
-    '<span class="v">guest</span>@<span class="v">wedding</span>',
+    '<span class="v">guest</span>@<span class="v">birthday</span>',
     '─────────────────────',
     kv('host', [CONFIG.venue.name, CONFIG.venue.hall].filter(Boolean).join(' ')),
     kv('date', `${W.getFullYear()}-${pad(W.getMonth() + 1)}-${pad(W.getDate())} (${DAY_EN[W.getDay()]})`),
@@ -262,28 +264,65 @@ function renderPerson(elId, who, p) {
     `<span class="dim">$ cat /proc/${who}/status</span>`,
     `struct person <span class="k">${who}</span> = {`,
     `  .name    = <span class="v">"${esc(p.name)}"</span>,   <span class="c">/* ${esc(p.en)} */</span>`,
-    `  .parents = { <span class="v">"${esc(p.parents[0])}"</span>, <span class="v">"${esc(p.parents[1])}"</span> },`,
-    `  .rank    = <span class="v">${p.rank}</span>,   <span class="c">/* ${p.rankKo} */</span>`,
     `  .role    = <span class="v">"${esc(p.role)}"</span>,`,
-    `  .state   = <span class="k">TASK_MARRIED</span>,`,
+    `  .state   = <span class="k">TASK_PARENTING</span>,`,
     '};',
     `<span class="c">${esc(p.note)}</span>`,
   ];
   document.getElementById(elId).innerHTML = lines.join('\n');
 }
 
-renderPerson('cardGroom', 'groom', PEOPLE.groom);
-renderPerson('cardBride', 'bride', PEOPLE.bride);
+// 돌잔치 주인공(아기) card. 태어난 날은 FIRST_COMMIT(BABY_BIRTH_AT)에서 온다.
+/** 좋아하는 것 목록이 길면 화면 밖으로 잘리므로 쉼표 단위로 여러 줄에 나눠 쓴다(한글은 2칸으로 센다). */
+function wrapLikes(text, max = 22) {
+  const cols = (t) => [...t].reduce((n, ch) => n + (ch.charCodeAt(0) > 0x2e7f ? 2 : 1), 0);
+  const rows = [];
+  let cur = '';
+  text.split(',').map((t) => t.trim()).filter(Boolean).forEach((item) => {
+    const next = cur ? `${cur}, ${item}` : item;
+    if (cur && cols(next) > max) { rows.push(cur); cur = item; } else { cur = next; }
+  });
+  if (cur) rows.push(cur);
+  if (!rows.length) rows.push('');
+  return rows.map((row, i) => {
+    const head = i === 0 ? '  .likes   = ' : '             ';
+    const q1 = i === 0 ? '"' : ' ';
+    const tail = i === rows.length - 1 ? '",' : ',';
+    return `${head}<span class="v">${q1}${esc(row)}${tail.startsWith('"') ? '"' : ''}</span>${tail.replace('"', '')}`;
+  });
+}
+
+(function renderBaby() {
+  const b = CONFIG.baby || {};
+  const born = `${FIRST_COMMIT.getFullYear()}-${pad(FIRST_COMMIT.getMonth() + 1)}-${pad(FIRST_COMMIT.getDate())}`;
+  const lines = [
+    '<span class="dim">$ cat /proc/baby/status</span>',
+    'struct person <span class="k">baby</span> = {',
+    `  .name    = <span class="v">"${esc(b.name || '')}"</span>,   <span class="c">/* ${esc(b.en || '')} */</span>`,
+    `  .born    = <span class="v">"${born}"</span>,   <span class="c">/* ${esc(b.rankKo || '')} */</span>`,
+    '  .version = <span class="v">"1.0.0"</span>,   <span class="c">/* 첫돌 */</span>',
+    '  .release = <span class="v">"early"</span>,   <span class="c">/* 이른둥이 */</span>',
+    '  .nicu    = <span class="v">"1 month"</span>, <span class="c">/* 니큐 한 달 */</span>',
+    ...wrapLikes(b.likes || ''),
+    '  .state   = <span class="k">TASK_GROWING</span>,',
+    '};',
+  ];
+  const el = document.getElementById('cardBaby');
+  if (el) el.innerHTML = lines.join('\n');
+})();
+
+renderPerson('cardGroom', 'dad', PEOPLE.groom);
+renderPerson('cardBride', 'mom', PEOPLE.bride);
 
 
 /* 08. CI/CD pipeline (순차 통과) */
 
 const PIPE_STEPS = [
-  'build: 두 사람의 마음을 하나로 build',
-  'test: 연애 전 구간 test 통과',
-  'security-scan: vulnerability 0건',
-  'approve: 양가 부모님 승인 완료',
-  'deploy: 결혼식 — 평생의 시작',
+  'build: 여덟 달 반 만에 early release',
+  'test: 뒤집기 · 기기 · 서기 test 통과',
+  'security-scan: 예방접종 완료',
+  'approve: 할머니 할아버지 승인 완료',
+  'deploy: 돌잔치 — v1.0.0 출시 파티',
 ];
 
 const pipeEl = document.getElementById('pipe');
@@ -351,7 +390,7 @@ function tickCountdown() {
   lcdEl.textContent = lcdRender(String(days).padStart(3, '0'));
   cdClockEl.textContent = `${pad(hours)} : ${pad(minutes)} : ${pad(seconds)}`;
 
-  // progress bar: 첫 만남 → 예식까지 경과 비율
+  // progress bar: 태어난 날 → 돌잔치까지 경과 비율
   const total = W - FIRST_COMMIT;
   const elapsed = Math.min(total, Math.max(0, Date.now() - FIRST_COMMIT));
   const ratio = total > 0 ? elapsed / total : 1;
@@ -359,7 +398,7 @@ function tickCountdown() {
   const filled = Math.round(ratio * slots);
   const bar = '█'.repeat(filled) + '░'.repeat(slots - filled);
   progressEl.innerHTML =
-    `relationship: <span class="bar">[${bar}]</span> <span class="pct">${Math.round(ratio * 100)}%</span>`;
+    `growing: <span class="bar">[${bar}]</span> <span class="pct">${Math.round(ratio * 100)}%</span>`;
 }
 
 tickCountdown();
@@ -444,11 +483,11 @@ document.getElementById('copyAddr').addEventListener('click', (e) => {
 
 // 각 AI의 main 브랜드 색상
 const AI_GUESTS = [
-  { name: 'Claude', color: '#d97757', msg: '두 분의 merge, 제가 본 가장 아름다운 PR이었어요.' },
+  { name: 'Claude', color: '#d97757', msg: '첫돌 release, 제가 본 가장 사랑스러운 v1.0.0이에요.' },
   { name: 'Codex', color: '#10a37f', msg: 'LGTM 🎉 approved — no changes requested.' },
-  { name: 'Gemini', color: '#4796e3', msg: '두 분의 context window가 평생 이어지길!' },
-  { name: 'DeepSeek', color: '#4d6bfe', msg: '아무리 deep하게 탐색해도 이만한 짝은 없습니다.' },
-  { name: 'Copilot', color: '#a371f7', msg: '자동완성이 필요 없네요. 이미 완벽한 두 분이라.' },
+  { name: 'Gemini', color: '#4796e3', msg: '건강과 행복의 context window가 평생 이어지길!' },
+  { name: 'DeepSeek', color: '#4d6bfe', msg: '아무리 deep하게 탐색해도 이만한 귀여움은 없습니다.' },
+  { name: 'Copilot', color: '#a371f7', msg: '자동완성이 필요 없네요. 이미 완벽한 한 살이라.' },
   { name: 'Llama', color: '#3b8bff', msg: '이 사랑, 오픈소스처럼 모두에게 공유되길.' },
   { name: 'Grok', color: '#e6e6e6', msg: '우주적 스케일로 검증 완료. 축하합니다!' },
 ];
@@ -503,15 +542,15 @@ const LOG_MSGS = [
   'signal: SIGLOVE 💘',
   'echo "congratulations" 🎊',
   'state: BLESSED ✓',
-  'kill -HUP loneliness 💍',
+  'kill -HUP bedtime 🍼',
   'exit 0, happily ever after',
   'sudo apt install happiness ✓',
-  'chmod +x marriage 🚀',
+  'chmod +x birthday 🚀',
   'ping love → 0% packet loss 💕',
   'git merge --no-conflict 🎉',
   'systemctl start happiness ✓',
   'uptime: forever  load: ♥♥♥',
-  'scp congrats → newlyweds ✓ 📡',
+  'scp congrats → baby ✓ 📡',
   '0 bugs, 100% love 🟢',
   'tail -f happiness.log 😊',
   'nohup love & forever in background 💗',
@@ -521,9 +560,9 @@ const LOG_MSGS = [
 
 // 자동 축하 문구 선택은 config.js pickAutoMsg/resolveAutoMsgs 로 일원화(직전 2개 제외).
 
-function pushDemo(msg) {
+function pushDemo(msg, name) {
   const demo = readDemo();
-  demo.push({ ts: new Date().toISOString(), msg });
+  demo.push({ ts: new Date().toISOString(), msg, name: name || '' });
   localStorage.setItem('wedding-approvals-demo', JSON.stringify(demo));
 }
 
@@ -535,7 +574,7 @@ function renderApprovals(count, recent) {
   // 빈 msg는 자동 문구로 채우되 '직전 2개'와 안 겹치게(config.js resolveAutoMsgs). render는 최신순 유지.
   let html = recent.length
     ? resolveAutoMsgs(recent, LOG_MSGS).map((it) =>
-        `<div class="log-line"><span class="ts">[${timeAgo(it.ts)}]</span> <span class="ok">${esc(it.msg)}</span></div>`
+        `<div class="log-line"><span class="ts">[${timeAgo(it.ts)}]</span> ${it.name ? `<span class="who">${esc(it.name)}:</span> ` : ''}<span class="ok">${esc(it.msg)}</span></div>`
       ).join('')
     : '<div class="log-line"># 첫 번째 축하를 deploy해 주세요!</div>';
 
@@ -572,6 +611,9 @@ async function sendApproval() {
   // 직접 입력한 한마디(비우면 '' → terminal version 랜덤 문구로 표시)
   const input = document.getElementById('rsvpInput');
   const message = ((input && input.value) || '').trim();
+  // 방명록 이름(선택, 최대 10자)
+  const nameEl = document.getElementById('rsvpName');
+  const name = ((nameEl && nameEl.value) || '').trim().slice(0, 10);
 
   try {
     // API가 없는 정적 배포면 network를 거치지 않고 바로 이 browser에만 남긴다.
@@ -579,13 +621,13 @@ async function sendApproval() {
     const res = await fetch(`${CONFIG.api.baseUrl}/approvals`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, name }),
     });
     // 404나 503 같은 응답은 fetch가 예외로 던지지 않는다. 그대로 두면 아래 catch가
     // 실행되지 않아 하객이 남긴 글이 아무 곳에도 저장되지 않고 사라진다.
     if (!res.ok) throw new Error('http ' + res.status);
   } catch {
-    pushDemo(message);
+    pushDemo(message, name);
   }
 
   if (input) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }  // 글자수 counter도 리셋
@@ -633,7 +675,7 @@ function refreshRsvpBtn() {
   } else {
     rsvpBtn.disabled = false;
     rsvpBtn.classList.remove('done');
-    rsvpBtn.textContent = at ? '$ approve --again' : '$ approve --deploy wedding';   // 한 번이라도 축하했으면 '--again'
+    rsvpBtn.textContent = at ? '$ approve --again' : '$ approve --deploy birthday';   // 한 번이라도 축하했으면 '--again'
     if (rsvpTick) { clearInterval(rsvpTick); rsvpTick = null; }
   }
 }

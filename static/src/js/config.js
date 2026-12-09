@@ -31,7 +31,7 @@ function profileOf(p, role) {
 const CONFIG = {
   // 예식 일시. countdown, 달력, D-day가 여기서 자동으로 계산된다.
   date: new Date(WDATA.at || 0),
-  // 두 사람이 처음 만난 날. terminal version의 uptime과 진행 bar 기준점.
+  // 아기가 태어난 날. terminal version의 uptime과 진행 bar 기준점.
   firstMet: new Date(WDATA.firstMetAt || WDATA.at || 0),
 
   // 주소 복사 button이 clipboard에 넣는 문자열
@@ -64,12 +64,15 @@ const CONFIG = {
 
   // 신랑과 신부 프로필. 메인(index)의 '신랑 & 신부' section에서 쓴다.
   profile: {
-    groom: profileOf(WDATA.groom, '신랑'),
-    bride: profileOf(WDATA.bride, '신부'),
+    groom: profileOf(WDATA.groom, '아빠'),
+    bride: profileOf(WDATA.bride, '엄마'),
   },
 
   // terminal version의 struct person card가 쓰는 원본(부모, 서열, 직업까지)
   people: { groom: WDATA.groom || {}, bride: WDATA.bride || {} },
+
+  // 돌잔치 주인공(아기). groom 은 아빠, bride 는 엄마 자리로 쓴다.
+  baby: WDATA.baby || {},
 
   // 네이버 지도 embed. key(ncpKeyId)는 invitation.conf 의 NAVER_MAP_KEY_ID 에 넣는다.
   //   window.__NAVER_MAP_KEY__ 로 심어지므로 아래 keyId는 늘 비워 둔다.
@@ -315,7 +318,7 @@ function resolveAutoMsgs(list, pool) {
     var it = list[j] || {};
     var ts = it.ts || it;
     var msg = it.msg || pickAutoMsg(ts, pool, avoid);
-    out[j] = { ts: ts, msg: msg };
+    out[j] = { ts: ts, msg: msg, name: it.name || '' };   // name은 방명록 이름
     avoid.push(msg);
     if (avoid.length > 2) avoid.shift();          // 직전 2개만 유지
   }
@@ -385,7 +388,7 @@ function shareKakao(url) {
       imageUrl: ogMeta('og:image') || '',
       link: { mobileWebUrl: url, webUrl: url },
     },
-    buttons: [{ title: '청첩장 열기', link: { mobileWebUrl: url, webUrl: url } }],
+    buttons: [{ title: '초대장 열기', link: { mobileWebUrl: url, webUrl: url } }],
   });
 }
 
@@ -424,8 +427,9 @@ function copyLink(url, btn) {
    fallback 경로에서도 '&'는 제거한다. */
 function shareViaSms(d) {
   var p = (typeof CONFIG !== 'undefined' && CONFIG.profile) || null;
-  var title = (p && p.groom && p.bride)
-    ? p.groom.name + ' ♥ ' + p.bride.name + ' 결혼합니다'
+  var baby = (typeof CONFIG !== 'undefined' && CONFIG.baby) || null;
+  var title = (baby && baby.name)
+    ? baby.name + ' 첫돌 잔치에 초대합니다'
     : String(d.title || '').replace(/\s*&+\s*/g, ' ');
   var body = title + '\n' + d.desc + '\n' + d.url;
   var ios = /iP(hone|ad|od)/i.test(navigator.userAgent || '');
@@ -509,7 +513,7 @@ function buildShareSheet() {
     invAsset('assets/kakao.png') + '" alt="" /></span>카카오톡으로 공유하기</button>' +
     '<button class="shs-btn sms" data-act="sms"><span class="i">✉️</span>문자로 공유하기</button>' +
     '<button class="shs-btn sys" data-act="system"><span class="i">📤</span>이외 방법으로 공유하기</button>' +
-    '<button class="shs-btn copy" data-act="copy"><span class="i">🔗</span>모바일 청첩장 링크 복사하기</button>' +
+    '<button class="shs-btn copy" data-act="copy"><span class="i">🔗</span>모바일 초대장 링크 복사하기</button>' +
     '<button class="shs-btn shs-cancel" data-act="close">닫기</button>' +
     '</div>';
   // version별 skin을 고른다. terminal.css가 걸려 있으면 CRT, .editor-bar header가 있으면
@@ -790,28 +794,26 @@ document.addEventListener('DOMContentLoaded', function () {
     var INNER = 28;
     var padIn = function (s) { return s + ' '.repeat(Math.max(0, INNER - s.length)); };
     var bar = function (l, r) { return l + '─'.repeat(INNER) + r; };
-    var header = ' our_wedding.jpg'.padEnd(INNER - 6) + '[_][o]';
-    // 왼쪽은 신랑(톱햇 ___ 과 보타이 =), 오른쪽은 신부(플라워 베일 .ooo. 과 드레스 :::),
-    // 가운데 ______ 는 두 사람을 잇는 붉은 실이다.
+    var header = ' first_birthday.jpg'.padEnd(INNER - 6) + '[_][o]';
+    // 왼쪽은 아빠, 오른쪽은 엄마, 가운데는 아기다.
     var body = [
       '',
       '           ( <3 )',
       '       ___',
-      '      [___]      .ooo.',
-      '      (^_^)      (^_^)',
-      '      /|=|\\______/|V|\\',
-      '       | |       /:::\\',
-      '      _/ \\_     /:::::\\',
+      '      [___]       .ooo.',
+      '      (^_^)  ,_,  (^_^)',
+      '      /|=|\\_(o.o)_/|V|\\',
+      '       | |   (")   /:::\\',
+      '      _/ \\_  d b  /:::::\\',
       '',
     ];
     var art = [bar('┌', '┐'), '│' + header + '│', bar('├', '┤')]
       .concat(body.map(function (b) { return '│' + padIn(b) + '│'; }))
       .concat([bar('└', '┘')])
       .join('\n');
-    var gn = String((CONFIG.people.groom || {}).en || '').split(' ')[0];
-    var bn = String((CONFIG.people.bride || {}).en || '').split(' ')[0];
-    var msg = 'Dear developer, thank you for celebrating our marriage! ♥\n'
-            + 'With love, ' + gn + ' ♥ ' + bn;
+    var babyEn = String((CONFIG.baby || {}).en || '').split(' ')[0];
+    var msg = 'Dear developer, thank you for celebrating my first birthday! ♥\n'
+            + 'With love, ' + babyEn;
     var mono = 'font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
     console.log(
       '%c' + art + '\n\n%c' + msg,
@@ -819,4 +821,22 @@ document.addEventListener('DOMContentLoaded', function () {
       'color:#e5c07b;' + mono + ';font-size:13px;font-weight:700;line-height:1.6'
     );
   } catch (e) {}
+})();
+
+// 방명록 바로가기 버튼(#gbFab). 누르면 방명록 구역으로 부드럽게 내려가고,
+// 방명록 구역이 화면에 보이는 동안에는 버튼을 숨긴다.
+(function initGuestbookFab() {
+  var fab = document.getElementById('gbFab');
+  if (!fab) return;
+  var target = document.getElementById((fab.getAttribute('href') || '').slice(1));
+  if (!target) { fab.classList.add('off'); return; }
+  fab.addEventListener('click', function (e) {
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      fab.classList.toggle('off', entries[0].isIntersecting);
+    }, { threshold: 0.15 }).observe(target);
+  }
 })();

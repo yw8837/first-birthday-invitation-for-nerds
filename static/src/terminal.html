@@ -4,24 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
-  <title>guest@wedding:~$ ./invite.sh — {{GROOM_EN_FIRST}} &amp;&amp; {{BRIDE_EN_FIRST}}</title>
-  <meta name="description" content="{{WEDDING_DATETIME_KO}} {{VENUE_NAME}} {{VENUE_HALL}}. {{GROOM_NAME}} ♥ {{BRIDE_NAME}} 결혼합니다." />
+  <meta name="robots" content="noindex" />
+  <title>guest@birthday:~$ ./invite.sh — {{BABY_EN_FIRST}} v1.0.0</title>
+  <meta name="description" content="{{WEDDING_DATETIME_KO}} {{VENUE_NAME}} {{VENUE_HALL}}. {{BABY_NAME}} 첫돌 잔치에 초대합니다." />
 
   <!-- 카카오톡과 SNS 공유 미리보기(Open Graph).
        ?v= cache busting은 배포마다 server가 자동으로 붙인다.
        사진을 교체한 뒤에는 카카오 디버거로 다시 스크랩해야 한다. -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="wedding-os 26.11.14 (GNU/Love)" />
+  <meta property="og:site_name" content="baby-os 1.0.0 (GNU/Love)" />
   <meta property="og:locale" content="ko_KR" />
-  <meta property="og:title" content="marriage: {{GROOM_EN_FIRST}} &amp;&amp; {{BRIDE_EN_FIRST}}" />
-  <meta property="og:description" content="{{WEDDING_DATETIME_KO}} {{VENUE_NAME}} {{VENUE_HALL}}" />
+  <meta property="og:title" content="birthday: {{BABY_EN_FIRST}} v1.0.0" />
+  <!-- 카톡 카드에서 낱말 중간이 갈라지지 않게 짧게 쓰고, 덩어리 안은 줄바꿈 없는 공백(&#160;)으로 묶는다. 날짜를 바꾸면 여기도 고친다. -->
+  <meta property="og:description" content="2026년&#160;12월&#160;19일&#160;토요일 저녁&#160;7시&#160;10분&#160;영도&#160;오채담&#160;3층" />
   <meta property="og:url" content="{{PAGE_URL}}" />
   <!-- terminal version 전용 공유 image로, gallery 사진과는 별개다. server가 ?v= cache busting을 붙인다. -->
   <meta property="og:image" content="{{OG_IMAGE_TERMINAL}}" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="399" />
   <meta property="og:image:height" content="358" />
-  <meta property="og:image:alt" content="{{GROOM_EN_FIRST}} &amp;&amp; {{BRIDE_EN_FIRST}} — terminal (ASCII) wedding invitation" />
+  <meta property="og:image:alt" content="{{BABY_EN_FIRST}} — terminal (ASCII) first birthday invitation" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,7 +39,7 @@
   <!-- 상태바 -->
   <div class="statusbar">
     <span class="blink-dot">●</span>
-    <span>guest@wedding:~/invitation$</span>
+    <span>guest@birthday:~/invitation$</span>
     <span class="sb-right">
       <span id="clock">--:--:--</span>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="phosphor 색 전환">P:GREEN</button>
@@ -54,22 +56,22 @@
     <section id="hero">
       <pre class="art banner rv" id="banner"></pre>
       <div class="names rv">
-        <div class="ko">{{GROOM_NAME}}<span class="amp">♥</span>{{BRIDE_NAME}}</div>
-        <div class="en">{{GROOM_NAME_EN}} &amp;&amp; {{BRIDE_NAME_EN}}</div>
-        <div class="ver">WEDDING — RELEASE v1.0.0</div>
+        <div class="ko">{{BABY_NAME_SHORT}}의 첫돌</div>
+        <div class="en">{{BABY_NAME_EN}} — 1st Birthday</div>
+        <div class="ver">FIRST BIRTHDAY — RELEASE v1.0.0</div>
         <div class="when" id="whenLine">{{WEDDING_DATE_DOT}} {{WEDDING_DAY_EN}} — {{WEDDING_TIME_EN}}</div>
       </div>
 
-      <!-- ASCII 데이트 사진(polaroid). js/terminal.js에서 생성한다. -->
+      <!-- ASCII 가족 사진(polaroid). js/terminal.js에서 생성한다. -->
       <div class="photo-wrap rv">
         <pre class="art photo" id="photo"></pre>
-        <div class="photo-cap"><b>📷 our_wedding.jpg</b> — 신랑 &amp; 신부</div>
+        <div class="photo-cap"><b>📷 first_birthday.jpg</b> — 아빠 · 아기 · 엄마</div>
       </div>
     </section>
 
-    <!-- weddingfetch (neofetch style) -->
+    <!-- babyfetch (neofetch style) -->
     <section id="fetch-sec">
-      <div class="sec">section: <b>weddingfetch</b></div>
+      <div class="sec">section: <b>babyfetch</b></div>
       <pre class="art fetch rv" id="fetch"></pre>
     </section>
 
@@ -78,51 +80,59 @@
       <div class="sec">section: <b>invitation — boot/init.S</b></div>
       <div class="body-text rv">
         <p>
-          서로 다른 <span class="hl">address space</span>에서<br />
-          각자 실행되던 두 <span class="hl">process</span>가<br />
-          이제 같은 <span class="hl">memory</span>를<br />
-          함께 <span class="hl-r">mmap</span> 하기로 했습니다.
+          아빠와 엄마라는 두 <span class="hl">process</span>가<br />
+          <span class="hl-r">fork()</span> 한 작은 <span class="hl">child process</span>가<br />
+          예정보다 일찍 세상에 <span class="hl-r">boot</span> 된 지<br />
+          어느덧 1년이 되었습니다.
         </p>
         <p>
-          <span class="hl-r">panic</span>이 나는 날엔<br />
-          서로의 <span class="hl">stack</span>을 같이 따라 내려가고<br />
-          좋은 날엔 같은 <span class="hl">clock</span>에 맞춰 뛰며<br />
-          단 하나의 <span class="hl-r">mutex</span>로 평생을 <span class="hl">sync</span> 하겠습니다.
+          새벽마다 울리던 <span class="hl">interrupt</span>에도<br />
+          단 한 번의 <span class="hl-r">panic</span> 없이<br />
+          매일 조금씩 <span class="hl">memory</span>를 늘려 가며<br />
+          건강하게 <span class="hl">uptime</span> 1년을 채웠습니다.
         </p>
         <p class="small">
-          저희의 첫 <span class="hl-r">boot</span>와도 같은 이 순간에<br />
+          {{BABY_NAME_SHORT}}의 첫 번째 생일에<br />
           귀한 <span class="hl">interrupt</span> 한 번 넣어 주시면<br />
           <span class="hl">register</span>에 깊이 새겨 간직하겠습니다.
         </p>
-        <div class="quote">"두 <span class="hl">pointer</span>가 같은 주소를 가리키기까지,<br />단 한 번의 <span class="hl-r">segfault</span>도 없었습니다."</div>
+        <div class="quote">"<span class="hl-r">kernel panic</span>은 0건,<br />새벽 3시 <span class="hl">alarm</span>은 셀 수 없었습니다."</div>
       </div>
     </section>
 
-    <!-- 신랑 & 신부 (struct person / /proc) -->
+    <!-- 아기, 아빠 & 엄마 (struct person / /proc) -->
     <section id="couple">
-      <div class="sec">section: <b>couple — /proc/*/status</b></div>
+      <div class="sec">section: <b>family — /proc/*/status</b></div>
+      <pre class="art fetch rv" id="cardBaby"></pre>
       <pre class="art fetch rv" id="cardGroom"></pre>
       <pre class="art fetch rv" id="cardBride"></pre>
     </section>
 
     <!-- git log -->
     <section id="timeline">
-      <div class="sec">section: <b>our-history — git log</b></div>
+      <div class="sec">section: <b>growth-history — git log</b></div>
       <pre class="art gitlog rv">
 <span class="dim">$ git log --graph --date=short</span>
 
 *   <span class="h">e5f6a7b</span> <span class="dim">(HEAD -&gt; main, </span><span class="tag">tag: v1.0.0</span><span class="dim">)</span>
-<span class="g">|</span><span class="b">\</span>  <span class="date">{{WEDDING_DATE_ISO}}</span> Merge pull request #1: 평생을 함께하기로 하다
-<span class="g">|</span> <span class="b">*</span> <span class="h">d4e5f6a</span> feat({{BRIDE_HANDLE}}): "yes" 반환 — LGTM, approve
-<span class="g">*</span> <span class="b">|</span> <span class="h">c3d4e5f</span> feat({{GROOM_HANDLE}}): 프러포즈 PR open
+<span class="g">|</span><span class="b">\</span>  <span class="date">{{WEDDING_DATE_ISO}}</span> release: 돌잔치 🎉
+<span class="g">|</span> <span class="b">*</span> <span class="h">d4e5f6a</span> <span class="date">{{BABY_FIRST_BDAY_ISO}}</span> feat: 첫 번째 생일 🎂
+<span class="g">*</span> <span class="b">|</span> <span class="h">c3d4e5f</span> feat(talk): "엄마", "아빠" 출력
 <span class="g">|</span><span class="b">/</span>
-<span class="g">*</span>   <span class="h">b2c3d4e</span> build(deps): 서로를 dependency로 추가
-<span class="g">*</span>   <span class="h">a1b2c3d</span> <span class="date">{{FIRST_MET_ISO}}</span> init: 첫 만남 — repository 생성</pre>
+<span class="g">*</span>   <span class="h">b9c0d1e</span> <span class="date">2026-10-29</span> feat: 아빠랑 시상대 🏆
+<span class="g">*</span>   <span class="h">a8b9c0d</span> <span class="date">2026-09-04</span> style: 배냇머리 컷 ✂
+<span class="g">*</span>   <span class="h">9a8b7c6</span> <span class="date">2026-07-28</span> feat: 한옥 나들이 🌻
+<span class="g">*</span>   <span class="h">8f7e6d5</span> <span class="date">2026-06-??</span> feat: 통잠 기능 추가 😴
+<span class="g">*</span>   <span class="h">7e6d5c4</span> <span class="date">2026-04-24</span> feat: 늦은 백일잔치 🎎
+<span class="g">*</span>   <span class="h">6d5c4b3</span> <span class="date">2026-04-13</span> feat: 첫 꽃구경 🌷
+<span class="g">*</span>   <span class="h">5c4b3a2</span> <span class="date">2026-01-05</span> fix: 퇴원, 집으로 🏠
+<span class="g">*</span>   <span class="h">a1b2c3d</span> <span class="date">{{FIRST_MET_ISO}}</span> init: {{BABY_NAME_SHORT}} 탄생
+                       <span class="dim">(early release)</span></pre>
     </section>
 
     <!-- CI/CD pipeline -->
     <section id="ci">
-      <div class="sec">section: <b>.github/workflows/marriage.yml</b></div>
+      <div class="sec">section: <b>workflows/birthday.yml</b></div>
       <pre class="art pipe rv" id="pipe"></pre>
     </section>
 
@@ -130,7 +140,7 @@
     <section id="countdown-sec">
       <div class="sec">section: <b>deploy countdown</b></div>
       <div class="countdown rv">
-        <div class="cd-prefix">D-DAY — 예식까지</div>
+        <div class="cd-prefix">D-DAY — 돌잔치까지</div>
         <pre class="lcd" id="lcd"></pre>
         <div class="cd-clock" id="cdClock">00 : 00 : 00</div>
         <div class="cd-label">DAYS : HOURS : MIN : SEC</div>
@@ -140,7 +150,7 @@
 
     <!-- 달력 -->
     <section id="cal-sec">
-      <div class="sec">section: <b>cal — wedding day</b></div>
+      <div class="sec">section: <b>cal — birthday party</b></div>
       <pre class="art cal rv" id="cal"></pre>
     </section>
 
@@ -153,31 +163,14 @@
         <a class="btn" href="{{MAP_KAKAO_URL}}" target="_blank" rel="noopener">kakao</a>
         <button class="btn" id="copyAddr" type="button">cp addr</button>
       </div>
-      <div class="note">// 지하철<br />{{INFO_SUBWAY}}<br /><br />// 버스<br />{{INFO_BUS}}<br /><br />// 주차 안내<br />{{INFO_PARKING}}</div>
-    </section>
-
-    <!-- 마음 전하실 곳 -->
-    <section id="gift">
-      <div class="sec">section: <b>gift — 마음 전하실 곳</b></div>
-      <p class="note">참석이 어려우신 분들을 위해 기재했습니다.<br />전해주시는 따뜻한 마음, 소중히 간직하겠습니다.</p>
-
-      <!-- 계좌는 invitation.conf 에만 있다.
-           심어 둔 난독화 blob을 js/private.js가 풀어 그리며, 정적 파일에는 평문이 없다.
-           terminal version은 data-open으로 항상 펼쳐 둔다. main과 개발자 version만 기본이 닫힘이다. -->
-      <div class="acc-group rv" data-acc="groom" data-open data-copy-label="cp">
-        <div class="acc-title">$ cat groom.accounts <span style="color: var(--fg-dim)"># 신랑 측</span></div>
-      </div>
-
-      <div class="acc-group rv" data-acc="bride" data-open data-copy-label="cp">
-        <div class="acc-title">$ cat bride.accounts <span style="color: var(--fg-dim)"># 신부 측</span></div>
-      </div>
+      <div class="note">// 주소<br />{{VENUE_ADDRESS_FULL}}<br />{{VENUE_NAME}} {{VENUE_HALL}}<br /><br />// 지하철<br />{{INFO_SUBWAY}}<br /><br />// 버스<br />{{INFO_BUS}}<br /><br />// 주차 안내<br />{{INFO_PARKING}}</div>
     </section>
 
     <!-- RSVP -->
     <section id="rsvp">
-      <div class="sec">section: <b>rsvp — approve</b></div>
+      <div class="sec">section: <b>rsvp — 방명록 · approve</b></div>
       <div class="rsvp">
-        <p class="body-text" style="margin-bottom: 4px">저희 두 사람의 시작을<br />축하의 마음으로 approve해 주세요.</p>
+        <p class="body-text" style="margin-bottom: 4px">{{BABY_NAME_SHORT}}의 첫돌을<br />축하의 마음으로 approve해 주세요.</p>
 
         <div class="ai rv">
           <div class="ai-head">// AI agent들의 축하가 먼저 도착했습니다</div>
@@ -186,16 +179,21 @@
 
         <div class="rsvp-line rv">
           <span class="rsvp-prompt" aria-hidden="true">$</span>
+          <input class="rsvp-input" id="rsvpName" type="text" maxlength="10"
+                 placeholder="whoami — 이름 (최대 10자)" autocomplete="off" />
+        </div>
+        <div class="rsvp-line rv">
+          <span class="rsvp-prompt" aria-hidden="true">$</span>
           <input class="rsvp-input" id="rsvpInput" type="text" maxlength="50"
                  placeholder="echo '축하 한마디' (선택, 최대 50자)" autocomplete="off" />
         </div>
-        <p class="input-hint rv"># 입력하지 않으시면 랜덤한 축하 메세지가 발송됩니다</p>
-        <button class="rsvp-btn rv" id="rsvpBtn" type="button">$ approve --deploy wedding</button>
+        <p class="input-hint rv"># 한마디를 비우면 랜덤한 축하 메세지가 대신 남습니다</p>
+        <button class="rsvp-btn rv" id="rsvpBtn" type="button">$ approve --deploy birthday</button>
         <div class="rsvp-msg" id="rsvpMsg"></div>
 
         <div class="log rv">
           <!-- terminal version은 tail 명령어로 통일한다. 아래 '더보기'도 tail이다. 개발자 version은 git log를 쓴다. -->
-          <div class="log-head"><span class="p">$</span> <span class="cmd">tail -f /var/log/wedding/approvals.log</span></div>
+          <div class="log-head"><span class="p">$</span> <span class="cmd">tail -f /var/log/birthday/approvals.log</span></div>
           <!-- 목록(.log-lines)만 세로로 scroll한다. 합계(.log-total)는 scroll 영역 밖에 둬 항상 보인다.
                맨 끝의 '더보기'를 누르면 20건씩 이어 붙는다(config.js의 loadMoreApprovals). -->
           <div class="log-lines" id="logLines"></div>
@@ -208,22 +206,25 @@
     <div class="switch">
       <button class="share-btn" id="shareBtn" type="button">$ ./share-invite</button>
       <div class="switch-row">
-        <a href="main.html">🤵👰 일반 버전</a>
+        <a href="main.html">🎂 일반 버전</a>
         <a href="developer.html">&lt;/&gt; 개발자 버전</a>
       </div>
     </div>
 
     <!-- footer -->
     <footer>
-      <div class="ft"><span class="p">$</span> sudo insmod marriage.ko</div>
-      <div class="ft"><span class="dim">[11141.110]</span> marriage: loaded ("forever")</div>
-      <div class="ft"><span class="dim">[11141.110]</span> marriage: hearts linked, refcount = ∞</div>
-      <div class="ft"><span class="dim">[11141.110]</span> marriage: thank you for blessing us <span class="heart">♥</span></div>
-      <div class="ft"><span class="p">$</span> sudo rmmod marriage</div>
-      <div class="ft"><span class="err">rmmod: ERROR:</span> marriage is in use — <span class="heart">forever</span></div>
+      <div class="ft"><span class="p">$</span> sudo insmod family.ko</div>
+      <div class="ft"><span class="dim">[11141.110]</span> family: loaded ("forever")</div>
+      <div class="ft"><span class="dim">[11141.110]</span> family: new member linked, refcount = 3</div>
+      <div class="ft"><span class="dim">[11141.110]</span> family: thank you for blessing us <span class="heart">♥</span></div>
+      <div class="ft"><span class="p">$</span> sudo rmmod family</div>
+      <div class="ft"><span class="err">rmmod: ERROR:</span> family is in use — <span class="heart">forever</span></div>
     </footer>
   </div>
 </div>
+
+<!-- 방명록 바로가기. 방명록이 맨 아래라 찾기 어렵다는 말이 있어 항상 떠 있게 둔다(동작은 js/config.js의 initGuestbookFab). -->
+<a class="gb-fab" id="gbFab" href="#rsvp">$ echo 축하 &gt;&gt; 하민</a>
 
 <script src="js/config.js"></script>
 <!--#PRIVATE#--><script src="js/private.js"></script>

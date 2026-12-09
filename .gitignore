@@ -49,3 +49,25 @@ harness/
 _handoff/
 node_modules/
 .turbo/
+
+# --- 돌잔치 판에서 공개하기로 한 사진 (표지 1장 + 사진첩 첫 쪽) ---
+!*/src/photos/h632.jpg
+!*/src/photos/h235.jpg
+!*/src/photos/h294.jpg
+!*/src/photos/h313.jpg
+!*/src/photos/h076.jpg
+!*/src/photos/h090.jpg
+!*/src/photos/h117.jpg
+!*/src/photos/h152.jpg
+!*/src/photos/h213.jpg
+!*/src/photos/h246.jpg
+!*/src/photos/h285.jpg
+
+# --- 배포 중간물과 관리용 메모 ---
+dist-deploy/
+.wrangler/
+*비밀번호*
+
+# --- 영상 도구의 중간물 ---
+tools/video/work/
+tools/video/out/

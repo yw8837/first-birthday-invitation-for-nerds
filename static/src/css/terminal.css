@@ -33,7 +33,7 @@
   --err: #ff6b6b;
   --glow: rgba(120, 255, 170, 0.55);
   --scan: rgba(0, 0, 0, 0.28);
-  --mono: 'JetBrains Mono', monospace;
+  --mono: 'JetBrains Mono', Consolas, 'Cascadia Mono', Menlo, 'Roboto Mono', monospace;
 }
 
 [data-ascii-theme='amber'] {
@@ -770,3 +770,47 @@ footer .err { color: var(--err); }
   .rv { opacity: 1; transform: none; }
   body::after { animation: none; }
 }
+
+/* <pre>는 browser 기본값이 monospace라 body 글꼴을 물려받지 않는다.
+   한글 Windows에서는 그 기본 글꼴이 \ 를 ₩ 로 그려 ASCII 그림이 깨지므로 글꼴을 직접 지정한다. */
+pre, .art { font-family: var(--mono); }
+
+/* 좁은 화면에서 상태줄 오른쪽(시계·색 전환)이 화면 밖으로 밀리지 않게 한다. */
+.statusbar > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statusbar .sb-right { flex-shrink: 0; }
+@media (max-width: 400px) {
+  .statusbar { font-size: 10.5px; gap: 6px; }
+  .statusbar .sb-right { gap: 6px; }
+}
+
+/* 한글이 낱말 중간에서 끊기지 않게 띄어쓰기 단위로 줄을 바꾼다. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+@media (max-width: 340px) {
+  .art { font-size: 9.5px; }
+  .statusbar { font-size: 9.5px; }
+}
+
+/* 방명록 이름 */
+.log-line .who { font-weight: 700; }
+
+/* 방명록 바로가기(떠 있는 버튼). 방명록 구역이 화면에 보이면 .off가 붙어 숨는다. */
+.gb-fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 79;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.25s, transform 0.25s;
+  font-family: var(--mono);
+  color: var(--bg);
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--glow);
+}
+.gb-fab.off { opacity: 0; pointer-events: none; transform: translateY(10px); }
+/* boot 연출 중에는 본문이 접혀 있어 내려갈 곳이 없으므로, 본문이 켜진 뒤(#doc.show)에만 보인다. */
+.wrap:has(#doc:not(.show)) ~ .gb-fab { opacity: 0; pointer-events: none; }

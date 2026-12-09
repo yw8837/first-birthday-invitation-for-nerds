@@ -4,30 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 
-  <title>{{GROOM_NAME}} ❤️ {{BRIDE_NAME}} 결혼합니다 🎉</title>
-  <meta name="description" content="{{WEDDING_DATETIME_KO}} {{VENUE_NAME}} {{VENUE_HALL}}. {{GROOM_NAME}} ♥ {{BRIDE_NAME}} 결혼합니다." />
+  <meta name="robots" content="noindex" />
+  <title>{{BABY_NAME}} 첫돌 잔치에 초대합니다 🎂</title>
+  <meta name="description" content="{{WEDDING_DATETIME_KO}} {{VENUE_NAME}} {{VENUE_HALL}}. {{BABY_NAME}} 첫돌 잔치에 초대합니다." />
 
   <!-- 카카오톡/SNS 공유 미리보기 (Open Graph)
        주의: og:image는 반드시 절대 URL이어야 카카오톡이 썸네일을 읽습니다.
        ?v= cache busting은 배포마다 server가 자동 부여합니다. 사진 교체 후엔 카카오 디버거로 재스크랩:
        https://developers.kakao.com/tool/debugger/sharing -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="{{GROOM_NAME}} ❤️ {{BRIDE_NAME}} 결혼합니다 🎉" />
+  <meta property="og:site_name" content="{{BABY_NAME}} 첫돌 잔치에 초대합니다 🎂" />
   <meta property="og:locale" content="ko_KR" />
-  <meta property="og:title" content="{{GROOM_NAME}} ❤️ {{BRIDE_NAME}} 결혼합니다 🎉" />
-  <meta property="og:description" content="{{WEDDING_DATETIME_KO}} {{VENUE_NAME}} {{VENUE_HALL}}" />
+  <meta property="og:title" content="{{BABY_NAME}} 첫돌 잔치에 초대합니다 🎂" />
+  <!-- 카톡 카드에서 낱말 중간이 갈라지지 않게 짧게 쓰고, 덩어리 안은 줄바꿈 없는 공백(&#160;)으로 묶는다. 날짜를 바꾸면 여기도 고친다. -->
+  <meta property="og:description" content="2026년&#160;12월&#160;19일&#160;토요일 저녁&#160;7시&#160;10분&#160;영도&#160;오채담&#160;3층" />
   <meta property="og:url" content="{{PAGE_URL}}" />
   <meta property="og:image" content="{{OG_IMAGE_MAIN}}" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1067" />
   <meta property="og:image:height" content="1600" />
-  <meta property="og:image:alt" content="{{GROOM_NAME}} ❤️ {{BRIDE_NAME}} 결혼합니다 🎉" />
+  <meta property="og:image:alt" content="{{BABY_NAME}} 첫돌 잔치에 초대합니다 🎂" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- 본문은 Gowun Dodum, 제목은 Gowun Batang -->
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
 
   <!-- main version style. base layout과 theme를 합친 단일 파일이다.
        동작은 js/main.js가, 날짜와 사진과 profile 같은 내용은 js/config.js가 관리한다. -->
@@ -38,88 +40,101 @@
 <div class="paper">
 
   <!-- 표지 -->
-  <section class="cover">
-    <div class="small-cap rv in">WEDDING INVITATION</div>
+  <section class="cover hero">
+    <!-- 표지: 사진을 화면 가득 채우고 글자를 위아래에 얹는다 -->
+    <div class="hero-stage">
+      <div class="hero-photo" id="mainPhoto"></div>
+      <div class="hero-top rv in">
+        <div class="hero-en">First<br />Birthday</div>
+      </div>
+      <div class="hero-bottom rv in">
+        <h1 class="dol-title">{{BABY_NAME_SHORT}}의 첫돌에 초대합니다</h1>
+        <div class="cover-date">{{WEDDING_DATETIME_KO}}</div>
+        <div class="cover-venue">{{VENUE_NAME}} {{VENUE_HALL}}</div>
+        <!-- 다른 버전 입구. 맨 아래까지 내리지 않아도 보이게 표지에도 둔다. -->
+        <div class="hero-versions">
+          <a href="developer.html">&lt;/&gt; 개발자 버전</a>
+          <a href="terminal.html">$_ 터미널 버전</a>
+        </div>
+      </div>
+    </div>
 
-    <h1 class="rv in">
-      {{GROOM_NAME}}<span class="and">♥</span>{{BRIDE_NAME}}
-    </h1>
+    <div class="cover-family rv in">아빠 {{GROOM_NAME}} · 엄마 {{BRIDE_NAME}}</div>
 
-    <div class="cover-date rv in">{{WEDDING_DATETIME_KO}}</div>
-    <div class="cover-venue rv in">{{VENUE_NAME}} {{VENUE_HALL}}<br />{{VENUE_ADDRESS_FULL}}</div>
-
-    <!-- main 사진 (아치 frame) -->
-    <div class="arch-photo rv d1" id="mainPhoto"></div>
-
-    <!-- hidden page 입구. 예식 후에 노출된다. -->
+    <!-- hidden page 입구. 돌잔치 후에 노출된다. -->
     <a class="release-banner" id="releaseBanner" href="release.html">
-      🌿 저희 부부가 되었어요 - 감사 인사 보기
+      🌿 {{BABY_NAME_SHORT}} 돌잔치를 잘 마쳤어요 - 감사 인사 보기
     </a>
   </section>
 
   <div class="divider">❀</div>
 
 
-  <!-- 인사말 -->
+  <!-- 인사말 (엄마 아빠의 편지) -->
   <section>
     <div class="label rv">INVITATION</div>
     <div class="label-title rv">소중한 분들을 초대합니다</div>
 
     <div class="greeting rv d1">
       <p>
-        서로 다른 길을 걸어온 두 사람이 만나<br />
-        이제 같은 곳을 바라보며<br />
-        인생이라는 긴 여정을<br />
-        함께 시작하려 합니다.
+        예정보다 조금 일찍,<br />
+        여덟 달 반 만에 세상에 나온 {{BABY_NAME_SHORT}}가<br />
+        어느덧 첫 번째 생일을 맞았습니다.
       </p>
       <p>
-        기쁠 때나 슬플 때나<br />
-        서로의 가장 든든한 동반자가 되어<br />
-        믿음과 사랑으로 걸어가겠습니다.
+        일찍 온 만큼 더 애틋했던 1년,<br />
+        건강하게 자라 준 것만으로도<br />
+        더없이 고맙습니다.
       </p>
       <p class="soft">
-        저희의 새로운 시작을 알리는 자리에<br />
-        귀한 걸음 하시어 축복해 주시면<br />
-        더없는 기쁨으로 간직하겠습니다.
+        그 고마운 마음을 담아 작은 자리를 마련했습니다.<br />
+        귀한 걸음 하시어<br />
+        {{BABY_NAME_SHORT}}의 앞날을 축복해 주세요.
       </p>
     </div>
 
-    <!-- 가족 소개 -->
-    <div class="family rv d2">
-      <div>
-        <span class="parents">{{GROOM_PARENTS}}</span><span class="rel">의 {{GROOM_RANK_KO}}</span> <b>{{GROOM_NAME_SHORT}}</b>
-      </div>
-      <div>
-        <span class="parents">{{BRIDE_PARENTS}}</span><span class="rel">의 {{BRIDE_RANK_KO}}</span> <b>{{BRIDE_NAME_SHORT}}</b>
-      </div>
-    </div>
+    <div class="letter-sign rv d2">{{BABY_NAME_SHORT}} 아빠 {{GROOM_NAME}} · 엄마 {{BRIDE_NAME}} 드림</div>
   </section>
 
   <div class="divider">✿</div>
 
 
-  <!-- 신랑, 신부 profile -->
-  <!-- 내용은 js/config.js의 CONFIG.profile에서 가져온다. -->
+  <!-- 아기 소개 -->
   <section>
-    <div class="label rv">THE COUPLE</div>
-    <div class="label-title rv">신랑 &amp; 신부</div>
+    <div class="label rv">OUR BABY</div>
+    <div class="label-title rv">{{BABY_NAME_SHORT}}를 소개합니다</div>
 
-    <div class="profile rv d1" id="profile">
-      <!-- js가 CONFIG.profile에서 자동 생성합니다 -->
+    <div class="baby-card rv d1">
+      <div class="baby-row"><span class="baby-k">이름</span><span class="baby-v">{{BABY_NAME}} <small>{{BABY_NAME_EN}}</small></span></div>
+      <div class="baby-row"><span class="baby-k">태어난 날</span><span class="baby-v">{{BABY_BIRTH_KO}} <small>{{BABY_BIRTH_NOTE}}</small></span></div>
+      <div class="baby-row"><span class="baby-k">우리 집</span><span class="baby-v">{{BABY_RANK_KO}}</span></div>
+      <div class="baby-row"><span class="baby-k">오늘은</span><span class="baby-v" id="babyDays">태어난 지 0일째</span></div>
+      <div class="baby-row"><span class="baby-k">좋아하는 것</span><span class="baby-v"><span class="chips" id="babyLikes"></span></span></div>
     </div>
   </section>
 
   <div class="divider">❀</div>
 
 
-  <!-- 예식 안내 -->
+  <!-- 성장 기록. 날짜는 태어난 날(BABY_BIRTH_AT)과 돌잔치 일시에서 js가 계산한다. -->
   <section>
-    <div class="label rv">THE WEDDING DAY</div>
-    <div class="label-title rv">예식 일시</div>
+    <div class="label rv">GROWING UP</div>
+    <div class="label-title rv">자라는 동안</div>
+
+    <div class="grow-list rv d1" id="growth"></div>
+  </section>
+
+  <div class="divider">✿</div>
+
+
+  <!-- 돌잔치 안내 -->
+  <section>
+    <div class="label rv">PARTY DAY</div>
+    <div class="label-title rv">돌잔치 날</div>
 
     <div class="rv d1">
       <div class="when-date">{{WEDDING_DATE_KO}}</div>
-      <div class="when-time">오전 11시</div>
+      <div class="when-time">{{WEDDING_TIME_KO}}</div>
     </div>
 
     <div class="dday rv d2">
@@ -130,16 +145,38 @@
     </div>
 
     <div class="dday-note rv d2" id="ddayNote">
-      {{GROOM_NAME_SHORT}} ♥ {{BRIDE_NAME_SHORT}} 결혼식이 <b>0일</b> 남았습니다
+      {{BABY_NAME_SHORT}} 돌잔치가 <b>0일</b> 남았습니다
     </div>
 
     <div class="cal rv d3">
       <div class="cal-title" id="calTitle">{{WEDDING_YEAR_MONTH_KO}}</div>
-      <table id="calTable" aria-label="예식 달력"></table>
+      <table id="calTable" aria-label="돌잔치 달력"></table>
+      <div class="cal-legend" id="calLegend"></div>
     </div>
   </section>
 
   <div class="divider">❀</div>
+
+
+
+  <!-- gallery -->
+  <section>
+    <div class="label rv">GALLERY</div>
+    <div class="label-title rv">{{BABY_NAME_SHORT}}의 순간들</div>
+
+    <!-- 시상식 사진: 전체 장면에서 하민이 쪽으로 천천히 확대된다 -->
+    <figure class="kb rv">
+      <div class="kb-frame" id="kbFrame"><img id="kbImg" src="photos/h235.jpg" alt="" /></div>
+      <figcaption id="kbCap">아빠 따라 무대에 오른 날</figcaption>
+    </figure>
+
+    <div class="gallery" id="gallery">
+      <!-- js/main.js가 CONFIG.photos.gallery를 보고 자동 생성한다 -->
+    </div>
+    <div class="gallery-hint rv">사진을 누르면 크게 보여요</div>
+  </section>
+
+  <div class="divider">✿</div>
 
 
   <!-- 오시는 길 -->
@@ -150,7 +187,7 @@
     <div class="venue-card rv d1">
       <div class="vc-name">{{VENUE_NAME}} <small>{{VENUE_HALL}}</small></div>
       <div class="vc-addr">{{VENUE_ADDRESS_FULL}}</div>
-      <div class="vc-sub">지하철 {{VENUE_SUBWAY_SHORT}} 인근</div>
+      <div class="vc-sub">{{VENUE_SUBWAY_SHORT}}</div>
     </div>
 
     <div class="btn-row rv d2">
@@ -160,7 +197,7 @@
     </div>
 
     <!-- 네이버 지도 embed. 키가 있으면 js/config.js가 지도를 그린다. -->
-    <div class="map-embed rv d2" id="naverMap" aria-label="예식장 위치 지도">
+    <div class="map-embed rv d2" id="naverMap" aria-label="돌잔치 장소 지도">
       <div class="map-note">네이버 지도 혹은 카카오맵 버튼으로 길찾기를 열어주세요</div>
     </div>
 
@@ -197,62 +234,23 @@
   <div class="divider">❀</div>
 
 
-  <!-- gallery -->
-  <section>
-    <div class="label rv">GALLERY</div>
-    <div class="label-title rv">우리의 순간들</div>
-
-    <div class="gallery" id="gallery">
-      <!-- js/main.js가 CONFIG.photos.gallery를 보고 자동 생성한다 -->
-    </div>
-    <div class="gallery-hint rv">사진을 누르면 크게 보여요</div>
-  </section>
-
-  <div class="divider">✿</div>
-
-
-  <!-- 마음 전하실 곳 -->
-  <section>
-    <div class="label rv">WITH LOVE</div>
-    <div class="label-title rv">마음 전하실 곳</div>
-
-    <p class="gift-note rv">
-      참석이 어려우신 분들을 위해 기재했습니다.<br />
-      전해주시는 따뜻한 마음, 소중히 간직하겠습니다.
-    </p>
-
-    <!-- 계좌는 invitation.conf 에만 있다.
-         심어 둔 난독화 blob을 js/private.js가 풀어 그리며, 정적 파일에는 평문이 없다.
-         기본은 닫힌 상태이고 펼칠 때에만 render된다. -->
-    <details class="gift rv d1">
-      <summary>신랑 측 마음 전하실 곳 <span class="arrow">›</span></summary>
-      <div class="acc-list" data-acc="groom" data-copy-label="복사"></div>
-    </details>
-
-    <details class="gift rv d2">
-      <summary>신부 측 마음 전하실 곳 <span class="arrow">›</span></summary>
-      <div class="acc-list" data-acc="bride" data-copy-label="복사"></div>
-    </details>
-  </section>
-
-  <div class="divider">❀</div>
-
-
   <!-- 축하 전하기 -->
   <section id="bless">
-    <div class="label rv">CONGRATULATIONS</div>
-    <div class="label-title rv">축하 전하기</div>
+    <div class="label rv">GUESTBOOK</div>
+    <div class="label-title rv">방명록</div>
 
     <!-- '마음 전하실 곳'의 안내문(.gift-note)과 글씨체, 색, 자간, 하단 간격(22px)을 맞춘다. -->
     <p class="gift-note rv">
-      버튼 한 번이면 충분해요.<br />
-      저희에게 큰 힘이 됩니다.
+      이름과 한마디를 남겨 주세요.<br />
+      {{BABY_NAME_SHORT}}가 크면 꼭 보여줄게요.
     </p>
 
+    <input class="bless-input bless-name rv d1" id="blessName" type="text" maxlength="10"
+           placeholder="이름 (최대 10자)" autocomplete="off" />
     <input class="bless-input rv d1" id="blessInput" type="text" maxlength="50"
-           placeholder="축하 한마디 (선택, 최대 50자)" autocomplete="off" />
-    <p class="input-hint rv d1">입력하지 않으시면 랜덤한 축하 메세지가 발송됩니다.</p>
-    <button class="bless-btn rv d1" id="blessBtn" type="button">축하의 마음 전하기 ❀</button>
+           placeholder="축하 한마디 (최대 50자)" autocomplete="off" />
+    <p class="input-hint rv d1">한마디를 비워 두시면 랜덤한 축하 메세지가 대신 남아요.</p>
+    <button class="bless-btn rv d1" id="blessBtn" type="button">방명록 남기기 ❀</button>
     <div class="bless-msg" id="blessMsg"></div>
 
     <!-- 축하 기록. 목록(.bl-lines)만 세로로 scroll하고, 합계(.bl-total)는 항상 보이도록
@@ -267,17 +265,16 @@
 
   <!-- 축하 전하기 아래의 전체폭(풀블리드) 사진.
        src는 main.js가 photoSrc()로 넣는다(?v= cache busting). -->
-  <img class="bless-photo rv" id="blessPhoto" alt="웨딩 사진" loading="lazy" />
+  <img class="bless-photo rv" id="blessPhoto" alt="아기 사진" loading="lazy" />
 
 
   <!-- footer -->
   <footer>
-    <div class="thanks-line">저희 두 사람을 축복해 주셔서 감사합니다</div>
-    <div>{{GROOM_NAME}}, {{BRIDE_NAME}}</div>
-    <button class="share-btn" id="shareBtn" type="button">📤 청첩장 공유하기</button>
+    <div class="thanks-line">함께 축하해 주셔서 감사합니다</div>
+    <div>{{BABY_NAME_SHORT}} 아빠 {{GROOM_NAME}} · 엄마 {{BRIDE_NAME}} 드림</div>
+    <button class="share-btn" id="shareBtn" type="button">📤 초대장 공유하기</button>
     <div class="version-note">
-      신랑과 신부 모두 개발자로 일하고 있어, 저희다운 방식으로 결혼을 기념하고자 개발자 버전 청첩장을 만들어 보았습니다.<br />
-      신랑이 개발과 배포를, 신부가 기획과 QA를 맡아 함께 완성했습니다.<br />
+      저희다운 방식으로 첫 생일을 기념하고자 개발자 버전 초대장도 만들어 보았습니다.<br />
       재미로 준비한 페이지이니 편하게 둘러봐 주세요!
     </div>
     <div class="version-links">
@@ -290,18 +287,86 @@
 
 <!-- lightbox -->
 <div class="lightbox" id="lightbox" role="dialog" aria-label="사진 크게 보기">
-  <img id="lightboxImg" src="" alt="웨딩 사진" />
+  <img id="lightboxImg" src="" alt="아기 사진" />
   <div class="lb-cap" id="lightboxCap"></div>
   <button class="lb-close" id="lbClose" type="button" aria-label="닫기">✕</button>
   <button class="lb-prev" id="lbPrev" type="button" aria-label="이전 사진">‹</button>
   <button class="lb-next" id="lbNext" type="button" aria-label="다음 사진">›</button>
 </div>
 
+<!-- 방명록 바로가기. 방명록이 맨 아래라 찾기 어렵다는 말이 있어 항상 떠 있게 둔다(동작은 js/config.js의 initGuestbookFab). -->
+<a class="gb-fab" id="gbFab" href="#bless">💌 {{BABY_NAME_SHORT}}에게 한마디</a>
+
 <script src="js/config.js"></script>
 <!--#PRIVATE#--><script src="js/private.js"></script>
 <script src="js/main.js"></script>
 
-<!-- 신랑과 신부 profile render. main version 전용이며 CONFIG.profile을 쓴다. -->
+<!-- 돌잔치 전용 render: 아기 소개, 성장 기록, 달력 범례 -->
+<script>
+(function () {
+  if (typeof CONFIG === 'undefined') return;
+  var born = CONFIG.firstMet;
+  var party = CONFIG.date;
+  var baby = CONFIG.baby || {};
+  var name = baby.short || '';
+  function fmt(d) { return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+  function plusDays(n) { var d = new Date(born); d.setDate(d.getDate() + n); return d; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var firstBday = new Date(born); firstBday.setFullYear(firstBday.getFullYear() + 1);
+
+  // 아기 소개: 태어난 지 며칠째(태어난 날을 1일로 센다), 좋아하는 것
+  var daysEl = document.getElementById('babyDays');
+  if (daysEl) {
+    var n = Math.floor((Date.now() - born.getTime()) / 86400000) + 1;
+    daysEl.textContent = '태어난 지 ' + n + '일째';
+  }
+  var likesEl = document.getElementById('babyLikes');
+  if (likesEl) {
+    String(baby.likes || '').split(',').forEach(function (t) {
+      t = t.trim();
+      if (t) likesEl.appendChild(el('span', 'chip', t));
+    });
+  }
+
+  // 성장 기록. 100일은 태어난 날을 1일로 세므로 99일 뒤다.
+  var box = document.getElementById('growth');
+  if (box) {
+    var rows = [
+      ['태어난 날', born, baby.note || '세상에 처음 온 날', ''],
+      ['100일', plusDays(99), '니큐를 졸업하고 집에서 맞은 백일. 잔치는 4월에 느긋하게 했어요', ''],
+      ['200일', plusDays(199), '밤새 통잠을 자기 시작했어요. 엄마 아빠도 덩달아 꿀잠', ''],
+      ['300일', plusDays(299), '배냇머리를 밀고 까까머리로 변신! 아빠 따라 시상대에도 올랐어요', ''],
+      ['첫 생일', firstBday, '첫 번째 생일이에요', ''],
+      ['돌잔치', party, '함께 축하하는 날', ' is-party'],
+    ];
+    rows.forEach(function (r) {
+      var item = el('div', 'grow-item' + r[3]);
+      var when = el('div', 'grow-when');
+      when.append(el('b', '', r[0]), el('span', '', fmt(r[1])));
+      item.append(when, el('div', 'grow-what', r[2]));
+      box.appendChild(item);
+    });
+  }
+
+  // 달력 범례. 생일과 돌잔치 날짜가 다르면 둘 다 알려 준다.
+  var legend = document.getElementById('calLegend');
+  if (legend) {
+    var sameMonth = firstBday.getMonth() === party.getMonth() && firstBday.getFullYear() === party.getFullYear();
+    if (sameMonth && firstBday.getDate() !== party.getDate()) {
+      var ib = el('i', 'b'), ip = el('i', 'p');
+      legend.append(ib, document.createTextNode(firstBday.getDate() + '일 ' + name + ' 생일'),
+                    ip, document.createTextNode(party.getDate() + '일 돌잔치'));
+    }
+  }
+})();
+</script>
+
+<!-- 아빠와 엄마 profile render. main version 전용이며 CONFIG.profile을 쓴다. -->
 <script>
 (function () {
   var box = document.getElementById('profile');
@@ -315,7 +380,7 @@
       var img = document.createElement('img');
       img.src = photoSrc(p.photo);   // 배포별 ?v= cache busting(다른 사진과 통일)
       img.alt = p.name || '';
-      // profile 사진은 2장뿐이라 eager로 load한다. 신랑 사진에는 아래 transform:scale이 붙는데,
+      // profile 사진은 2장뿐이라 eager로 load한다. 아빠 사진에는 아래 transform:scale이 붙는데,
       // lazy와 transform을 함께 쓰면 첫 load(scroll 최상단)에서 load trigger를 놓쳐
       // 새로고침 전까지 사진이 안 뜨는 문제가 있었다.
       img.loading = 'eager';

@@ -1,0 +1,17 @@
+{
+  // 초대장을 클라우드플레어에 올리는 설정.
+  // 화면 파일은 dist-deploy 폴더(안 쓰는 사진을 뺀 빌드 결과)만 올라가고,
+  // /api 로 오는 요청만 worker/index.js(축하 한마디 서버)가 받는다.
+  "name": "hamin-first-birthday",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-deploy",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*", "/admin", "/admin/"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hamin-guestbook", "database_id": "<wrangler d1 create 로 받은 ID>" }
+  ],
+  "routes": [{ "pattern": "hamin.studioyeolmae.com", "custom_domain": true }]
+}

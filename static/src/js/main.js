@@ -1,5 +1,5 @@
 /*
-   main(index) version script. 개발자가 아닌 하객을 위한 기본 청첩장이다.
+   main(index) version script. 개발자가 아닌 하객을 위한 기본 돌잔치 초대장이다.
    날짜, 주소, API, 사진 같은 설정은 js/config.js에서 공유한다.
 
    목차
@@ -17,6 +17,8 @@ const pad = (n) => String(n).padStart(2, '0');
 // D-day 문구에 쓸 짧은 이름. invitation.conf 의 *_NAME_SHORT 에서 온다.
 const SHORT_G = (CONFIG.people.groom || {}).short || '';
 const SHORT_B = (CONFIG.people.bride || {}).short || '';
+// 돌잔치 주인공(아기)의 짧은 이름.
+const BABY = (CONFIG.baby || {}).short || '';
 
 
 /* 01. scroll reveal */
@@ -43,7 +45,7 @@ const loadedPhotos = [];
 function createPhoto(src, { caption = '', onLoaded = null } = {}) {
   const img = document.createElement('img');
   img.src = photoSrc(src);   // 배포별 ?v= cache busting
-  img.alt = caption || '웨딩 사진';
+  img.alt = caption || '아기 사진';
   img.loading = 'lazy';
 
   img.addEventListener('load', () => {
@@ -65,7 +67,7 @@ function createPhoto(src, { caption = '', onLoaded = null } = {}) {
 }
 
 // main 사진(아치 frame). 확대는 하지 않는다. 클릭과 zoom cursor가 없고 lightbox 목록에서도 뺀다.
-const mainPhotoImg = createPhoto(CONFIG.photos.main, { caption: '메인 웨딩 사진' });
+const mainPhotoImg = createPhoto(CONFIG.photos.main, { caption: '메인 사진' });
 document.getElementById('mainPhoto').appendChild(mainPhotoImg);
 
 // '축하 전하기' 아래의 전체폭(풀블리드) 사진. HTML의 #blessPhoto에 ?v= cache busting src를 넣는다.
@@ -75,6 +77,26 @@ if (blessPhotoEl && CONFIG.photos.bless) blessPhotoEl.src = photoSrc(CONFIG.phot
 // gallery. 3x3 pagination이라 한 page에 9장씩 나눠 보여준다.
 const galleryEl = document.getElementById('gallery');
 const GALLERY_PAGE = 9;   // 3x3, 한 page 9장
+
+// gallery 위 큰 사진. 쪽을 넘길 때마다 그 쪽 사진으로 바뀐다(쪽 수보다 적으면 마지막 것을 쓴다).
+const GALLERY_FEATURE = [
+  { src: 'h235.jpg', ratio: '4 / 5', pos: '50% 22%', cap: '바나나 침대에서 쿨쿨' },
+  { src: 'h480.jpg', ratio: '1 / 1', pos: '50% 50%', cap: '엄마 품에 안겨 나들이' },
+  { src: 'award1-full.jpg', ratio: '3 / 2', pos: '50% 50%', cap: '아빠 따라 무대에 오른 날' },
+];
+const kbFrame = document.getElementById('kbFrame');
+const kbImg = document.getElementById('kbImg');
+const kbCap = document.getElementById('kbCap');
+
+function renderGalleryFeature() {
+  if (!kbImg) return;
+  const f = GALLERY_FEATURE[Math.min(galleryPage, GALLERY_FEATURE.length - 1)];
+  kbFrame.style.aspectRatio = f.ratio;
+  kbImg.style.objectPosition = f.pos;
+  kbImg.src = photoSrc(f.src);
+  kbImg.alt = f.cap;
+  kbCap.textContent = f.cap;
+}
 
 // main(main) version의 page 순서로 재배열한 gallery. config.js의 orderedGallery가 page 단위로 옮긴다.
 const GALLERY = orderedGallery((CONFIG.photos.galleryPageOrder || {}).main);
@@ -87,7 +109,7 @@ const galleryItems = GALLERY.map((src, i) => {
   const item = document.createElement('figure');
   item.className = 'g-item';
   item.style.cursor = 'zoom-in';
-  item.appendChild(createPhoto(src, { caption: `웨딩 사진 ${i + 1}` }));
+  item.appendChild(createPhoto(src, { caption: `아기 사진 ${i + 1}` }));
   item.addEventListener('click', () => openLightbox(src));
   return item;
 });
@@ -105,6 +127,7 @@ function renderGallery(p) {
   galleryPage = target;
   const start = galleryPage * GALLERY_PAGE;
   galleryEl.replaceChildren(...galleryItems.slice(start, start + GALLERY_PAGE));
+  renderGalleryFeature();
   renderGalleryPager();
   if (dir !== 0) {
     galleryEl.style.transition = 'none';
@@ -252,8 +275,8 @@ function tickCountdown() {
 
   document.getElementById('ddayNote').innerHTML =
     diff > 0
-      ? `${SHORT_G} ♥ ${SHORT_B} 결혼식이 <b>${days}일</b> 남았습니다`
-      : `${SHORT_G} ♥ ${SHORT_B}, 부부가 되었습니다 ♥`;
+      ? `${BABY} 돌잔치가 <b>${days}일</b> 남았습니다`
+      : `${BABY}, 첫돌을 맞았습니다 ♥`;
 }
 
 tickCountdown();
@@ -287,7 +310,11 @@ document.getElementById('calTitle').textContent =
       html += '</tr><tr>';
       col = 0;
     }
-    const mark = date === W.getDate() ? ' wedding-day' : '';
+    // 첫 생일(태어난 날 + 1년)이 돌잔치와 같은 달이면 그 날도 표시한다.
+    const bd = new Date(CONFIG.firstMet);
+    bd.setFullYear(bd.getFullYear() + 1);
+    const isBirth = bd.getFullYear() === year && bd.getMonth() === month && bd.getDate() === date;
+    const mark = date === W.getDate() ? ' wedding-day' : (isBirth ? ' birth-day' : '');
     html += `<td><span class="d${mark}">${date}</span></td>`;
     col++;
   }
@@ -340,30 +367,22 @@ function timeAgo(iso) {
 }
 
 // 축하 메시지 풀. timestamp hash로 안정적으로 골라 매번 다른 한마디가 나온다.
-// 일반 version: 한국 결혼식에서 실제로 건네는 따뜻한 덕담들
+// 일반 version: 돌잔치에서 실제로 건네는 따뜻한 덕담들
 const BLESS_MSGS = [
-  '결혼 진심으로 축하드려요 🎉',
-  '두 분의 앞날을 축복합니다 💐',
-  '검은 머리 파뿌리 될 때까지 행복하세요 👵👴',
-  '백년해로하세요 🥂',
-  '꽃길만 걸으세요 🌸',
-  '늘 처음처럼 사랑하며 사세요 ❤️',
-  '서로 아끼고 보듬으며 사세요 🤍',
-  '행복한 가정 이루시길 바라요 🏡',
-  '천생연분, 너무 잘 어울려요 🥰',
-  '기쁨은 두 배로, 슬픔은 절반으로 💞',
-  '평생의 단짝을 만나셨네요 💫',
-  '사랑 가득한 신혼 보내세요 💖',
-  '두 분 닮은 예쁜 가정 이루세요 👶',
-  '늘 건강하고 행복하시길 🙏',
-  '변치 않는 사랑 나누며 사세요 💗',
-  '좋은 일만 가득하시길 바랍니다 🍀',
-  '오래오래 함께 웃으며 사세요 😊',
-  '서로에게 가장 좋은 사람이 되어주세요 ✨',
-  '두 분의 새 출발을 응원합니다 🌷',
-  '영원히 행복하세요 🎊',
-  '깨가 쏟아지는 신혼 되세요 🌿',
-  '축하해요, 두 분 정말 보기 좋아요 💐',
+  '첫 생일 진심으로 축하해요 🎂',
+  '건강하게만 자라다오 💪',
+  '무럭무럭 예쁘게 자라렴 🌱',
+  '돌잡이 대박 나길 🎁',
+  '세상에서 제일 행복한 아이가 되길 🌈',
+  '엄마 아빠도 1년 동안 고생 많았어요 👏',
+  '웃음 가득한 날들만 이어지길 😊',
+  '아프지 말고 씩씩하게 크자 🍀',
+  '사랑 듬뿍 받는 아이로 자라길 💖',
+  '첫돌을 축하합니다 🎉',
+  '꽃길만 걷자 아가야 🌸',
+  '늘 건강하고 행복하길 🙏',
+  '밥 잘 먹고 잠 잘 자는 아이로 크길 🍚',
+  '앞날에 좋은 일만 가득하길 ✨',
 ];
 
 // 자동 축하 문구 선택은 config.js pickAutoMsg/resolveAutoMsgs 로 일원화(직전 2개 제외).
@@ -382,14 +401,15 @@ function renderBlessings(count, recent) {
 
   if (!recent.length) {
     blLines.innerHTML =
-      '<div class="bl-line">아직 기록이 없어요. 첫 번째 축하를 남겨주세요!</div>';
+      '<div class="bl-line">아직 방명록이 비어 있어요. 첫 번째로 남겨 주세요!</div>';
   }
 
   // 빈 msg는 자동 문구로 채우되 '직전 2개'와 안 겹치게(config.js resolveAutoMsgs). 렌더는 최신순 유지.
   resolveAutoMsgs(recent, BLESS_MSGS).forEach((it) => {
     const line = document.createElement('div');
     line.className = 'bl-line';
-    line.innerHTML = `<span class="ts">${timeAgo(it.ts)}</span> ${esc(it.msg)}`;
+    const who = it.name ? `<b class="who">${esc(it.name)}</b> ` : '';
+    line.innerHTML = `${who}${esc(it.msg)} <span class="ts">${timeAgo(it.ts)}</span>`;
     blLines.appendChild(line);
   });
 
@@ -415,9 +435,9 @@ function readDemo() {
   return JSON.parse(localStorage.getItem('wedding-approvals-demo') || '[]');
 }
 
-function pushDemo(msg) {
+function pushDemo(msg, name) {
   const demo = readDemo();
-  demo.push({ ts: new Date().toISOString(), msg });
+  demo.push({ ts: new Date().toISOString(), msg, name: name || '' });
   localStorage.setItem('wedding-approvals-demo', JSON.stringify(demo));
 }
 
@@ -434,6 +454,9 @@ async function sendBlessing() {
   // 직접 입력한 한마디(비우면 '' → 서버가 ts만 저장 → 일반 버전 랜덤 문구로 표시)
   const input = document.getElementById('blessInput');
   const message = ((input && input.value) || '').trim();
+  // 방명록 이름(선택, 최대 10자)
+  const nameEl = document.getElementById('blessName');
+  const name = ((nameEl && nameEl.value) || '').trim().slice(0, 10);
 
   try {
     // API가 없는 정적 배포면 network를 거치지 않고 바로 이 browser에만 남긴다.
@@ -441,13 +464,13 @@ async function sendBlessing() {
     const res = await fetch(`${CONFIG.api.baseUrl}/approvals`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, name }),
     });
     // 404나 503 같은 응답은 fetch가 예외로 던지지 않는다. 그대로 두면 아래 catch가
     // 실행되지 않아 하객이 남긴 글이 아무 곳에도 저장되지 않고 사라진다.
     if (!res.ok) throw new Error('http ' + res.status);
   } catch {
-    pushDemo(message);
+    pushDemo(message, name);
   }
 
   if (input) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }  // 글자수 카운터도 리셋
@@ -489,11 +512,11 @@ function refreshBlessBtn() {
   if (at && remain > 0) {
     blessBtn.disabled = true;
     blessBtn.classList.add('blessed');
-    blessBtn.textContent = `한번 더 축하하기 (${remain}초)`;
+    blessBtn.textContent = `한번 더 남기기 (${remain}초)`;
   } else {
     blessBtn.disabled = false;
     blessBtn.classList.remove('blessed');
-    blessBtn.textContent = at ? '한번 더 축하하기 ❀' : '축하의 마음 전하기 ❀';   // 한 번이라도 축하했으면 '한번 더'
+    blessBtn.textContent = at ? '한번 더 남기기 ❀' : '방명록 남기기 ❀';   // 한 번이라도 축하했으면 '한번 더'
     if (blessTick) { clearInterval(blessTick); blessTick = null; }
   }
 }

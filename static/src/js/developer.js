@@ -1,5 +1,5 @@
 /*
-   개발자(developer) version script. IDE와 CI/CD를 motif로 한 청첩장이다.
+   개발자(developer) version script. IDE와 CI/CD를 motif로 한 돌잔치 초대장이다.
    날짜, 주소, API, 사진 같은 설정은 js/config.js에서 공유한다.
 
    목차
@@ -91,15 +91,15 @@ const GROOM_BRANCH = branchName(CONFIG.people.groom);
 const BRIDE_BRANCH = branchName(CONFIG.people.bride);
 
 const TERMINAL_LINES = [
-  { type: 'cmd', text: 'git checkout -b our-life' },
-  { type: 'out', text: "Switched to a new branch 'our-life'" },
+  { type: 'cmd', text: 'git checkout -b first-birthday' },
+  { type: 'out', text: "Switched to a new branch 'first-birthday'" },
   { type: 'cmd', text: `git merge ${GROOM_BRANCH} ${BRIDE_BRANCH} --strategy=love` },
   { type: 'out', text: 'Auto-merging hearts...' },
   { type: 'out', text: '✓ 0 conflicts — fast-forward', cls: 't-green' },
   { type: 'out', text: 'Merge made by the "love" strategy.' },
-  { type: 'out', text: ' 2 lives changed, ∞ insertions(+), 0 deletions(-)', cls: 't-amber' },
+  { type: 'out', text: ' 1 baby created, ∞ smiles(+), 0 regrets(-)', cls: 't-amber' },
   { type: 'cmd', text: 'cat invitation.md' },
-  { type: 'out', text: '저희, 결혼합니다. 귀한 걸음 해주세요 ♥', cls: 't-rose' },
+  { type: 'out', text: `${(CONFIG.baby || {}).short || '아기'}의 첫돌 잔치에 초대합니다 ♥`, cls: 't-rose' },
 ];
 
 const termBody = document.getElementById('termBody');
@@ -269,7 +269,7 @@ const loadedPhotos = [];
 function createPhoto(src, { caption = '', onLoaded = null } = {}) {
   const img = document.createElement('img');
   img.src = photoSrc(src);   // 배포별 ?v= cache busting
-  img.alt = caption || '웨딩 사진';
+  img.alt = caption || '아기 사진';
   img.loading = 'lazy';
 
   img.addEventListener('load', () => {
@@ -293,7 +293,7 @@ function createPhoto(src, { caption = '', onLoaded = null } = {}) {
 // main 사진(hero 아래 viewer frame). 개발자 version 표지(mainDev)를 우선 쓴다.
 // 확대는 하지 않는다. 클릭과 zoom cursor가 없고 lightbox 목록에서도 뺀다.
 const MAIN_PHOTO = CONFIG.photos.mainDev || CONFIG.photos.main;
-const mainPhotoImg = createPhoto(MAIN_PHOTO, { caption: '메인 웨딩 사진' });
+const mainPhotoImg = createPhoto(MAIN_PHOTO, { caption: '메인 사진' });
 document.getElementById('mainPhoto').appendChild(mainPhotoImg);
 
 // gallery. 3x3 pagination이라 한 page에 9장씩 나눠 보여준다.
@@ -310,7 +310,7 @@ const galleryItems = GALLERY.map((src, i) => {
   const item = document.createElement('figure');
   item.className = 'g-item';
   item.style.cursor = 'zoom-in';
-  item.appendChild(createPhoto(src, { caption: `웨딩 사진 ${i + 1}` }));
+  item.appendChild(createPhoto(src, { caption: `아기 사진 ${i + 1}` }));
   item.addEventListener('click', () => openLightbox(src));
   return item;
 });
@@ -527,7 +527,7 @@ function refreshDeployBtn() {
   } else {
     deployBtn.disabled = false;
     deployBtn.classList.remove('deployed');
-    deployBtn.textContent = at ? '$ approve --again' : '$ approve --deploy wedding';   // 한 번이라도 축하했으면 '--again'
+    deployBtn.textContent = at ? '$ approve --again' : '$ approve --deploy birthday';   // 한 번이라도 축하했으면 '--again'
     if (deployTick) { clearInterval(deployTick); deployTick = null; }
   }
 }
@@ -594,16 +594,16 @@ const APPROVE_MSGS = [
   'no conflicts, all green 💚',
   'blessing pushed to main 📦',
   'ACK, be happy forever 🎊',
-  'git push origin happiness 💍',
+  'git push origin happiness 🎂',
   'build passed: happiness 100% 🟢',
-  'reviewed & approved, congrats to you both 🙌',
-  'congrats on the merge 🔀',
+  'reviewed & approved, happy 1st birthday 🙌',
+  'congrats on v1.0.0 🔀',
   'uptime guaranteed for life, right? ✓',
   '⭐⭐⭐⭐⭐ would attend again',
   'rebased on love 💕',
   'checks passed, happiness ✅',
-  'a perfect couple, no hotfix needed 💯',
-  'newlyweds.tar.gz extracted 🎀',
+  'a perfect baby, no hotfix needed 💯',
+  'birthday-cake.tar.gz extracted 🎀',
   'to production, forever 🚀',
   'CI/CD: congrats pipeline succeeded 🎉',
 ];
@@ -619,9 +619,9 @@ function esc(s) {
 function readDemo() {
   return JSON.parse(localStorage.getItem('wedding-approvals-demo') || '[]');
 }
-function pushDemo(msg) {
+function pushDemo(msg, name) {
   const demo = readDemo();
-  demo.push({ ts: new Date().toISOString(), msg });
+  demo.push({ ts: new Date().toISOString(), msg, name: name || '' });
   localStorage.setItem('wedding-approvals-demo', JSON.stringify(demo));
 }
 
@@ -640,7 +640,8 @@ function renderApprovals(count, recent) {
   resolveAutoMsgs(recent, APPROVE_MSGS).forEach((it) => {
     const line = document.createElement('div');
     line.className = 'al-line';
-    line.innerHTML = `<span class="ts">[${timeAgo(it.ts)}]</span> ${esc(it.msg)}`;
+    const who = it.name ? `<span class="who">${esc(it.name)}:</span> ` : '';
+    line.innerHTML = `<span class="ts">[${timeAgo(it.ts)}]</span> ${who}${esc(it.msg)}`;
     alLines.appendChild(line);
   });
 
@@ -680,6 +681,9 @@ async function fetchApprovals() {
 async function sendApproval() {
   const input = document.getElementById('deployInput');
   const message = ((input && input.value) || '').trim();
+  // 방명록 이름(선택, 최대 10자)
+  const nameEl = document.getElementById('deployName');
+  const name = ((nameEl && nameEl.value) || '').trim().slice(0, 10);
 
   try {
     // API가 없는 정적 배포면 network를 거치지 않고 바로 이 browser에만 남긴다.
@@ -687,13 +691,13 @@ async function sendApproval() {
     const res = await fetch(`${CONFIG.api.baseUrl}/approvals`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, name }),
     });
     // 404나 503 같은 응답은 fetch가 예외로 던지지 않는다. 그대로 두면 아래 catch가
     // 실행되지 않아 하객이 남긴 글이 아무 곳에도 저장되지 않고 사라진다.
     if (!res.ok) throw new Error('http ' + res.status);
   } catch {
-    pushDemo(message); // 전송 실패 시 데모 저장소에라도 기록
+    pushDemo(message, name); // 전송 실패 시 데모 저장소에라도 기록
   }
 
   if (input) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }  // 글자수 카운터도 리셋
@@ -726,7 +730,7 @@ if (isWeddingDeployed()) {
 
   // 카운트다운 라벨도 완료 문구로
   document.querySelector('.dday-label').innerHTML =
-    'DEPLOYED ✓ — marriage v1.0.0 <span style="color:var(--green)">live</span>';
+    'DEPLOYED ✓ — baby v1.0.0 <span style="color:var(--green)">live</span>';
 }
 
 
@@ -740,19 +744,34 @@ if (isWeddingDeployed()) {
 
 const AI_GUESTS = [
   { name: 'Claude', color: '#d97757', file: 'assets/ai/claude-color.svg',
-    msg: '두 분의 merge, 제가 본 가장 아름다운 PR이었어요.' },
+    msg: '첫돌 release, 제가 본 가장 사랑스러운 v1.0.0이에요.' },
   { name: 'Codex', color: '#10a37f', file: 'assets/ai/openai.svg',
     msg: 'LGTM 🎉 approved — no changes requested.' },
   { name: 'Gemini', color: '#4796e3', file: 'assets/ai/gemini-color.svg',
-    msg: '두 분의 context window가 평생 이어지길!' },
+    msg: '건강과 행복의 context window가 평생 이어지길!' },
   { name: 'DeepSeek', color: '#4d6bfe', file: 'assets/ai/deepseek-color.svg',
-    msg: '아무리 deep하게 탐색해도 이만한 짝은 없습니다.' },
+    msg: '아무리 deep하게 탐색해도 이만한 귀여움은 없습니다.' },
   { name: 'Copilot', color: '#8b5cf6', file: 'assets/ai/copilot.svg',
-    msg: '자동완성이 필요 없네요. 이미 완벽한 두 분이라.' },
+    msg: '자동완성이 필요 없네요. 이미 완벽한 한 살이라.' },
   { name: 'Llama', color: '#0866ff', file: 'assets/ai/meta-color.svg',
     msg: '이 사랑, 오픈소스처럼 모두에게 공유되길.' },
   { name: 'Grok', color: '#8b97a5', file: 'assets/ai/grok.svg',
     msg: '우주적 스케일로 검증 완료. 축하합니다!' },
+  // 둘째 줄
+  { name: 'Hermes', color: '#8b97a5', file: 'assets/ai/hermesagent.svg',
+    msg: '전령의 신답게 소식 전합니다. 하민이 첫돌, 온 동네에 알릴게요!' },
+  { name: 'Kimi', color: '#1783ff', file: 'assets/ai/kimi-color.svg',
+    msg: '긴 context도 문제없어요. 1년 치 귀여움 전부 기억합니다.' },
+  { name: 'Perplexity', color: '#22b8cd', file: 'assets/ai/perplexity-color.svg',
+    msg: '출처를 다 찾아봤는데, 결론은 "축하합니다" 하나였어요.' },
+  { name: 'Qwen', color: '#615ced', file: 'assets/ai/qwen-color.svg',
+    msg: '천 가지 질문에도 답은 하나, 건강하게만 자라다오.' },
+  { name: 'HuggingFace', short: 'HF', color: '#ffb000', file: 'assets/ai/huggingface-color.svg',
+    msg: '🤗 꼭 안아 주고 싶은 model, star 하나 누르고 갑니다.' },
+  { name: 'Cursor', color: '#8b97a5', file: 'assets/ai/cursor.svg',
+    msg: 'Tab 한 번으로 다음 한 해도 행복하게 완성되길.' },
+  { name: 'Ollama', color: '#8b97a5', file: 'assets/ai/ollama.svg',
+    msg: 'local에서도 잘 돌아가는 아기네요. 무럭무럭 run!' },
 ];
 
 // 캐릭터 행렬을 만든다. 아이콘 SVG를 인라인으로 넣는다.
@@ -762,7 +781,7 @@ AI_GUESTS.forEach(async (agent) => {
   const char = document.createElement('div');
   char.className = 'ai-char';
   char.style.setProperty('--c', agent.color);
-  char.innerHTML = `<span class="ai-ico"></span><span class="ai-nm">${agent.name}</span>`;
+  char.innerHTML = `<span class="ai-ico"></span><span class="ai-nm">${agent.short || agent.name}</span>`;
   aiCast.appendChild(char);
 
   try {
@@ -794,13 +813,33 @@ function showAiMessage() {
 
 showAiMessage();
 
-setInterval(() => {
+function nextAiMessage() {
   aiMsg.classList.add('fade');
   setTimeout(() => {
     showAiMessage();
     aiMsg.classList.remove('fade');
   }, 450);
-}, 3400);
+}
+
+let aiTimer = setInterval(nextAiMessage, 3400);
+
+// 캐릭터를 누르면 바로 그 캐릭터의 대사로 넘어간다.
+// 누른 대사를 끝까지 읽을 수 있게 자동 넘김 시간을 처음부터 다시 센다.
+aiChars.forEach((char, i) => {
+  char.setAttribute('role', 'button');
+  char.tabIndex = 0;
+  const pick = () => {
+    clearInterval(aiTimer);
+    aiIndex = i;
+    showAiMessage();
+    aiMsg.classList.remove('fade');
+    aiTimer = setInterval(nextAiMessage, 3400);
+  };
+  char.addEventListener('click', pick);
+  char.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+  });
+});
 
 // deploy 승인 순간에 전원이 환호한다.
 document.getElementById('deployBtn').addEventListener('click', () => {
