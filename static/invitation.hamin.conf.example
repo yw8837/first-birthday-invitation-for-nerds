@@ -149,7 +149,7 @@ INFO_MEAL="저녁 식사는 뷔페로 준비했습니다.\n편안한 마음으�
 PHOTO_MAIN="h632.jpg"
 PHOTO_MAIN_DEV="demo-cover-dev.jpg"
 PHOTO_BLESS="demo-bless.jpg"
-PHOTO_GALLERY="h076.jpg,h090.jpg,h117.jpg,h152.jpg,h213.jpg,h246.jpg,h285.jpg,h294.jpg,h313.jpg"
+PHOTO_GALLERY="h002.jpg,h012.jpg,h076.jpg,h090.jpg,h117.jpg,h152.jpg,h213.jpg,h246.jpg,h285.jpg"
 
 # version별 gallery page 표시 순서입니다. 1부터 시작하는 page 번호를 콤마로 적습니다.
 # 비우면 PHOTO_GALLERY에 적은 순서 그대로입니다.
